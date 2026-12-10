@@ -49,3 +49,19 @@ Ran `npm test` in `server/`: all 5 tests in [auth.test.js](file:///c:/Users/samp
 
 Skipped: Direct unit tests for `authenticate` and `requireAdmin` middleware.
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` (and `JWT_SECRET` for production) before `auth.test.js` can connect to MongoDB and run the assertions.
+
+## Prompt
+Now, write failing Supertest tests in server/tests/events.test.js covering: POST /api/events (admin 201, user 403, duplicate event_code 400), GET /api/events (upcoming events), GET /api/events/search (name, venue, category, date range, price range), PUT and DELETE /api/events/:id (admin only, block duplicate event_code on update), and POST /api/events/:id/add-seats (admin only, increments seats_available). Do not write the implementation yet. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Created failing Supertest tests in [events.test.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/tests/events.test.js) covering:
+- `POST /api/events`: admin `201`, non-admin `403`, duplicate `event_code` `400`.
+- `GET /api/events`: returns upcoming events and excludes past events.
+- `GET /api/events/search`: filters by `name`, `venue`, `category`, date range (`startDate`/`endDate`), and price range (`minPrice`/`maxPrice`).
+- `PUT /api/events/:id` and `DELETE /api/events/:id`: admin-only (`403` for non-admin) and blocks duplicate `event_code` on update (`400`).
+- `POST /api/events/:id/add-seats`: admin-only (`403` for non-admin) and increments `seats_available`.
+
+Ran `npm test -- tests/events.test.js` in `server/`: all 9 tests failed (RED), currently blocked at `connectDB()` because `MONGODB_URI_TEST` is not defined.
+
+Skipped: Event routes, controllers, and services (per TDD RED phase).
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `events.test.js` can connect to MongoDB and exercise the routes.
