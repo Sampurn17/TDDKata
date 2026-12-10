@@ -33,3 +33,19 @@ Ran `npm test` in `server/`: all 5 tests failed (RED), currently blocked at `con
 
 Skipped: Auth routes, controllers, and services (per TDD RED phase).
 Risk: `MONGODB_URI_TEST` (and `JWT_SECRET` for GREEN) must be configured in `server/.env` before running against a real MongoDB instance.
+
+## Prompt
+Now implement POST /api/auth/register, POST /api/auth/login, and JWT auth/admin middleware in server/src/ to pass auth.test.js. Keep it minimal. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md
+
+## Response
+Implemented minimal auth and JWT middleware in `server/src/`:
+- Installed `bcryptjs` and `jsonwebtoken` in `server/`.
+- [auth.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/middleware/auth.js): Added `authenticate` (verifies `Bearer` JWT and sets `req.user`) and `requireAdmin` (checks `req.user.role === 'admin'`).
+- [authController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/authController.js): Added `register` (hashes password with `bcryptjs`, rejects duplicate email with `409`, defaults `role` to `'user'`) and `login` (verifies password, returns signed JWT).
+- [authRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/authRoutes.js): Added `POST /register` and `POST /login`.
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Mounted `/api/auth` routes.
+
+Ran `npm test` in `server/`: all 5 tests in [auth.test.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/tests/auth.test.js) still fail at `connectDB()` with `MongoDB connection URI is not defined` because `MONGODB_URI_TEST` is not set.
+
+Skipped: Direct unit tests for `authenticate` and `requireAdmin` middleware.
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` (and `JWT_SECRET` for production) before `auth.test.js` can connect to MongoDB and run the assertions.
