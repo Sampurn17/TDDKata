@@ -1,0 +1,3 @@
+﻿Tool: Gemini in Chrome Browser
+Note: Paste the complete, unedited Chrome Gemini conversation below before final commit.
+
