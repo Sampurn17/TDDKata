@@ -106,4 +106,50 @@ describe('Auth API', () => {
       expect(res.status).toBe(401);
     });
   });
+
+  describe('GET /api/auth/me and POST /api/users/wishlist/:eventId', () => {
+    it('returns user profile and toggles saved event IDs in wishlist', async () => {
+      const Event = require('../src/models/Event');
+      await Event.deleteMany({});
+      const ev = await Event.create({
+        event_code: 'W1',
+        name: 'Wishlist Event',
+        venue: 'Hall',
+        category: 'Music',
+        date_time: new Date(Date.now() + 86400000),
+        ticket_price: 30,
+        seats_available: 10,
+      });
+
+      await request(app).post('/api/auth/register').send({
+        name: 'Cara',
+        email: 'cara@example.com',
+        password: 'password123',
+      });
+      const loginRes = await request(app).post('/api/auth/login').send({
+        email: 'cara@example.com',
+        password: 'password123',
+      });
+      const token = loginRes.body.token;
+
+      const meRes = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${token}`);
+      expect(meRes.status).toBe(200);
+      expect(meRes.body.email).toBe('cara@example.com');
+      expect(Array.isArray(meRes.body.wishlist)).toBe(true);
+
+      const addRes = await request(app)
+        .post(`/api/users/wishlist/${ev._id}`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(addRes.status).toBe(200);
+      expect(addRes.body.wishlist).toContain(String(ev._id));
+
+      const removeRes = await request(app)
+        .post(`/api/users/wishlist/${ev._id}`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(removeRes.status).toBe(200);
+      expect(removeRes.body.wishlist).not.toContain(String(ev._id));
+    });
+  });
 });
