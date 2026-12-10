@@ -179,3 +179,41 @@ cd client; npm run dev
 
 Skipped: Interactive browser E2E testing against the running backend/frontend.
 Risk: Both servers (`server` on `:5000` and `client` on `:5173`) must be running for the UI to load events and submit bookings.
+
+## Prompt
+Inspect server/, client/, and AGENTS.md, and run npm test inside server/ to capture the actual test suite summary. Create a comprehensive README.md at the repository root containing: (1) project overview and architecture (Node.js, Express, MongoDB/Mongoose, React, Vite, TailwindCSS, SOLID layering), (2) step-by-step local setup instructions for both server/ and client/ (including required .env variables), (3) a ## Test Report section pasting the real npm test output, (4) a ## Screenshots section with clean Markdown placeholders for the Events Dashboard, Booking Modal, My Bookings, and Admin Panel, and (5) a detailed ## My AI Usage section covering: tools used (Gemini in Google Antigravity, Gemini in Chrome Browser, plus Karpathy Guidelines and Ponytail rules in AGENTS.md and the Impeccable design skill), exact usage across Red-Green-Refactor TDD phases and frontend polish, and a candid reflection on how strict TDD prompting prevented code bloat and caught edge cases early. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Created [README.md](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/README.md) at the repository root with:
+- **Overview & Architecture**: Backend (`server/`) SOLID layering (routes, controllers, services, models, middleware/utils) and frontend (`client/`) React + Vite + TailwindCSS structure.
+- **Local Setup**: Step-by-step instructions and `.env` variables for `server/` and `client/`.
+- **Test Report**: Real `npm test` output from `server/` showing 3 passed suites and 18 passed tests (`events.test.js`, `bookings.test.js`, `auth.test.js`).
+- **Screenshots**: Markdown placeholders for Events Dashboard, Booking Modal, My Bookings, and Admin Panel.
+- **My AI Usage**: Details on Gemini in Google Antigravity, Gemini in Chrome Browser, `AGENTS.md` (Karpathy Guidelines & Ponytail rules), `/impeccable` UI polish, Red-Green-Refactor TDD phases, and reflection.
+
+Skipped: Capturing actual screenshot image files for `docs/screenshots/`.
+Risk: Screenshot links in `README.md` are placeholders until images are added to `docs/screenshots/`.
+
+## Prompt
+Upgrade client/ with a cohesive dark Sapphire Nightfall Whisper theme (#262B40 deep midnight canvas, #2C444C elevated surfaces, #06457F secondary panels/headers, #0474C4 primary sapphire CTAs, #5379AE muted borders/accents, #A8C4EC soft ice-blue text/highlights) using clean shadcn-style primitives (Buttons, Cards, Inputs, Badges, Dialogs) and react-router-dom. Restructure navigation and routes: (1) a sticky glassmorphic top Navbar (#262B40/80 backdrop-blur) with brand logo, links (Home, Events, My Bookings, and Admin when role is admin), role badge, and Login / Register or Logout buttons; (2) a dedicated / Home landing page with a bold hero section, animated CSS/SVG floating ticket-stub visuals, live event stats/highlights, and CTAs to browse events or sign in; (3) separate /login and /register pages (removing the inline auth box stacked above the events list) with role selection, password visibility toggle, and smooth redirect; and (4) keep /events, /bookings, and /admin protected and wired to all existing API endpoints without breaking functionality. 
+
+and while doing so keep this also in note
+Audit my landing page for these 20 AI-slop tells and list every one you find with where it lives: purple or hue-to-hue gradients; gradient text; colored glows; glossy blobs or orbs; emoji in the nav or labels; a pill badge above the headline; a headline that could fit any product; hype words (supercharge, seamless, unlock, revolutionize) and exclamation marks; everything centered; more than one primary button; reviews or user counts with no source; spacing off a 4 px grid; everything fully rounded; one sans at weight 800 everywhere; a stat banner of unmeasured numbers; small uppercase tracked labels; an icon tile on every card; identical vague feature cards; things that bounce or pulse on their own; no single product moment that stands out.
+fix them: one tinted neutral background and one accent from my product's world; solid text; depth from surfaces and 6 to 10% hairlines, no glows; spacing from 4, 8, 12, 16, 24, 32, 48, 64, 96; radius 12 to 16 for cards and 8 to 10 for buttons; one font family with character, headings at weight 400 to 500, sentence case; one primary button and one quiet secondary; delete what isn't real; motion only on interaction with one ease-out; and one bright moment that shows the actual product. Keep my content and the order of my sections. Screenshot before and after.
+
+Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Upgraded `client/` with the Sapphire Nightfall Whisper theme, shadcn-style primitives, and `react-router-dom`:
+- **UI Primitives (`client/src/components/ui/`)**: Created [Button.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Button.jsx), [Card.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Card.jsx), [Input.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Input.jsx), [Badge.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Badge.jsx), and [Dialog.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Dialog.jsx) using `#262B40` canvas, `#2C444C` surfaces, `#06457F` secondary panels, `#0474C4` primary CTAs, `#5379AE` hairlines, `#A8C4EC` highlights, 4px-grid spacing, `rounded-xl` cards, and `rounded-lg` buttons.
+- **Navigation & Routing**: Added sticky glassmorphic [Navbar.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/Navbar.jsx) and wired `/`, `/login`, `/register`, `/events`, `/bookings` (protected), and `/admin` (admin-only) in [App.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/App.jsx).
+- **Pages (`client/src/pages/`)**: Created [HomePage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/HomePage.jsx), [LoginPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/LoginPage.jsx), [RegisterPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/RegisterPage.jsx), [EventsPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/EventsPage.jsx), [BookingsPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/BookingsPage.jsx), and [AdminPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/AdminPage.jsx).
+
+### AI-Slop Audit & Fixes on Landing Page
+- **Found & avoided**: No purple/hue-to-hue gradients, no gradient text, no colored glows, no glossy blobs/orbs, no emojis, no pill badge above headline, no hype words/exclamation marks, no unmeasured stat banners, no autonomous bounce/pulse animations, no weight-800 headings.
+- **Applied**: Left-aligned hero with product-specific headline ("Reserve seats for upcoming live events") at weight `500` sentence case, one primary CTA ("Browse events") and one quiet secondary ("Sign in"), live API-backed event/seat counts, hover-only `ease-out` ticket-stub preview card showing an actual upcoming event, and 3 distinct feature cards.
+
+Ran `npm run build` in `client/`: built cleanly in 2.14s (52 modules).
+
+Skipped: Before/after browser screenshots (dev server not launched in browser).
+Risk: `/bookings` and `/admin` require the backend server running on `http://localhost:5000`.
