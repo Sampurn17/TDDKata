@@ -12,11 +12,14 @@ export function ProfilePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([apiRequest('/auth/me'), apiRequest('/events')])
-      .then(([u, events]) => {
+    apiRequest('/auth/me')
+      .then(async (u) => {
         setUser(u);
         const ids = u.wishlist || [];
-        setSavedEvents(events.filter((ev) => ids.includes(ev._id)));
+        if (ids.length > 0) {
+          const events = await apiRequest('/events').catch(() => []);
+          setSavedEvents(events.filter((ev) => ids.includes(ev._id)));
+        }
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -24,7 +27,7 @@ export function ProfilePage() {
   if (error) {
     return (
       <Card>
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
       </Card>
     );
   }
@@ -33,28 +36,28 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-medium text-[#0F172A]">Profile</h1>
+      <h1 className="text-2xl font-medium text-[#0F172A] dark:text-white">Profile</h1>
       <Card className="space-y-2 max-w-md">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-medium text-[#0F172A]">{user.name}</h2>
+          <h2 className="text-lg font-medium text-[#0F172A] dark:text-white">{user.name}</h2>
           <Badge>{user.role}</Badge>
         </div>
-        <p className="text-sm text-slate-600">{user.email}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{user.email}</p>
       </Card>
 
       <div className="space-y-3">
-        <h2 className="text-lg font-medium text-[#0F172A]">Saved wishlist</h2>
+        <h2 className="text-lg font-medium text-[#0F172A] dark:text-white">Saved wishlist</h2>
         {savedEvents.length === 0 ? (
           <Card>
-            <p className="text-sm text-slate-600">No saved events yet.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">No saved events yet.</p>
           </Card>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {savedEvents.map((ev) => (
               <Card key={ev._id} className="flex items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-medium text-[#0F172A]">{ev.name}</h3>
-                  <p className="text-xs text-slate-500">{ev.venue}</p>
+                  <h3 className="font-medium text-[#0F172A] dark:text-white">{ev.name}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{ev.venue}</p>
                 </div>
                 <Link to={`/events/${ev._id}`}>
                   <Button variant="secondary">View</Button>

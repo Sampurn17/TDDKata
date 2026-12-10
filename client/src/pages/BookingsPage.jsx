@@ -53,7 +53,7 @@ export function BookingsPage() {
       <Toast message={toast} onDismiss={() => setToast('')} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-medium text-[#0F172A]">My bookings</h1>
+        <h1 className="text-2xl font-medium text-[#0F172A] dark:text-white">My bookings</h1>
         <div className="flex gap-2">
           {['all', 'confirmed', 'cancelled'].map((t) => (
             <button
@@ -61,7 +61,9 @@ export function BookingsPage() {
               type="button"
               onClick={() => setFilterTab(t)}
               className={`px-3 py-1.5 rounded-[6px] text-xs font-medium capitalize transition-colors ${
-                filterTab === t ? 'bg-[#4F46E5] text-white' : 'bg-white border border-slate-200 text-slate-600'
+                filterTab === t 
+                  ? 'bg-[#4F46E5] text-white' 
+                  : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
               {t}
@@ -77,7 +79,7 @@ export function BookingsPage() {
         </div>
       ) : filtered.length === 0 ? (
         <Card className="space-y-3">
-          <p className="text-sm text-slate-600">No bookings found in this view.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">No bookings found in this view.</p>
           <Link to="/events">
             <Button variant="primary">Explore events</Button>
           </Link>
@@ -97,6 +99,8 @@ export function BookingsPage() {
                 meta={b.event ? new Date(b.event.date_time).toLocaleString() : ''}
                 image={b.event?.image}
                 price={`$${b.total_price}`}
+                seatsAvailable={b.event?.seats_available}
+                maxSeats={Math.max(b.event?.seats_available || 0, 100)}
                 action={
                   <div className="flex items-center gap-2">
                     <Badge variant={b.status === 'confirmed' ? 'success' : 'muted'}>
@@ -122,9 +126,9 @@ export function BookingsPage() {
       >
         {cancelTarget && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Cancel {cancelTarget.tickets} ticket(s) for{' '}
-              <span className="font-medium text-[#0F172A]">{cancelTarget.event?.name}</span>? Seats will be released immediately.
+              <span className="font-medium text-[#0F172A] dark:text-white">{cancelTarget.event?.name}</span>? Seats will be released immediately.
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setCancelTarget(null)}>

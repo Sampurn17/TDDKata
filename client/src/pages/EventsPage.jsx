@@ -67,33 +67,10 @@ export function EventsPage({ token }) {
     }
   };
 
-  const featured = events[0];
-
   return (
     <div className="space-y-6">
       <Toast message={toast} onDismiss={() => setToast('')} />
-
-      {featured && (
-        <section className="rounded-[14px] bg-white border border-slate-200 overflow-hidden grid md:grid-cols-12">
-          <div className="md:col-span-7 p-6 flex flex-col justify-center space-y-4">
-            <span className="text-xs font-medium text-[#4F46E5]">Featured event</span>
-            <h1 className="text-2xl md:text-3xl font-medium text-[#0F172A]">{featured.name}</h1>
-            <p className="text-sm text-slate-600 line-clamp-2">
-              {featured.description || `${featured.venue} · ${new Date(featured.date_time).toLocaleString()}`}
-            </p>
-            <div>
-              <Link to={`/events/${featured._id}`}>
-                <Button variant="primary">Explore event</Button>
-              </Link>
-            </div>
-          </div>
-          <div className="md:col-span-5 h-52 md:h-auto bg-slate-100">
-            {featured.image && (
-              <img src={featured.image} alt={featured.name} className="w-full h-full object-cover" />
-            )}
-          </div>
-        </section>
-      )}
+      <h1 className="text-2xl font-medium text-[#0F172A] dark:text-white">Explore events</h1>
 
       <Card className="space-y-4">
         <div className="flex flex-wrap gap-2">
@@ -109,7 +86,7 @@ export function EventsPage({ token }) {
               className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150 ${
                 filters.category === cat
                   ? 'bg-[#4F46E5] text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
               }`}
             >
               {cat}
@@ -159,7 +136,7 @@ export function EventsPage({ token }) {
               setFilters(next);
               fetchEvents(next);
             }}
-            className="w-full rounded-[8px] bg-white border border-slate-200 px-3 py-2 text-sm text-[#0F172A]"
+            className="w-full rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#4F46E5] transition-colors"
           >
             <option value="upcoming">Upcoming</option>
             <option value="price_asc">Price: Low to High</option>
@@ -178,7 +155,7 @@ export function EventsPage({ token }) {
         </div>
       ) : events.length === 0 ? (
         <Card>
-          <p className="text-sm text-slate-600">No events match your current filters.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">No events match your current filters.</p>
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">

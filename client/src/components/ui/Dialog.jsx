@@ -7,15 +7,15 @@ export function Dialog({ open, onClose, title, children }) {
       onClick={onClose}
     >
       <div
-        className="animate-modal-enter w-full max-w-md rounded-[14px] bg-white border border-slate-200 p-6 space-y-4 shadow-lg"
+        className="animate-modal-enter w-full max-w-md rounded-[14px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 space-y-4 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-medium text-[#0F172A]">{title}</h3>
+          <h3 className="text-lg font-medium text-[#0F172A] dark:text-white">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-slate-500 hover:text-[#0F172A] transition-colors duration-150"
+            className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white transition-colors duration-150"
           >
             Close
           </button>

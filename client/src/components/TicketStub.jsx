@@ -20,7 +20,7 @@ export function TicketStub({
 
   return (
     <div
-      className={`relative rounded-[14px] bg-white border border-slate-200 overflow-hidden transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${className}`}
+      className={`relative rounded-[14px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 overflow-hidden transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${className}`}
     >
       {image && (
         <div className="relative h-40 w-full bg-slate-100">
@@ -55,9 +55,9 @@ export function TicketStub({
           </span>
         </div>
         <div>
-          <h3 className="text-lg font-medium text-[#0F172A] leading-snug">{title}</h3>
-          {subtitle && <p className="text-sm text-slate-600 mt-1">{subtitle}</p>}
-          {meta && <p className="text-xs text-slate-500 mt-1">{meta}</p>}
+          <h3 className="text-lg font-medium text-[#0F172A] dark:text-white leading-snug">{title}</h3>
+          {subtitle && <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{subtitle}</p>}
+          {meta && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{meta}</p>}
         </div>
         {ratio !== null && (
           <div className="space-y-1.5 pt-1">
@@ -78,9 +78,9 @@ export function TicketStub({
       </div>
 
       <div className="relative flex items-center">
-        <span className="w-3 h-6 rounded-r-full bg-[#F8FAFC] border-y border-r border-slate-200 -ml-px" />
-        <div className="flex-1 border-t border-dashed border-slate-200 mx-2" />
-        <span className="w-3 h-6 rounded-l-full bg-[#F8FAFC] border-y border-l border-slate-200 -mr-px" />
+        <span className="w-3 h-6 rounded-r-full bg-[#F8FAFC] dark:bg-[#0F172A] border-y border-r border-slate-200 dark:border-slate-700 -ml-px" />
+        <div className="flex-1 border-t border-dashed border-slate-200 dark:border-slate-700 mx-2" />
+        <span className="w-3 h-6 rounded-l-full bg-[#F8FAFC] dark:bg-[#0F172A] border-y border-l border-slate-200 dark:border-slate-700 -mr-px" />
       </div>
 
       <div className="px-5 py-4 flex items-center justify-between gap-3">
