@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api';
-import { Badge } from '../components/ui/Badge';
+import { TicketStub } from '../components/TicketStub';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Dialog } from '../components/ui/Dialog';
@@ -55,12 +55,10 @@ export function EventsPage({ token }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-medium text-white">Upcoming events</h1>
-      </div>
+      <h1 className="text-2xl font-medium text-white">Upcoming events</h1>
 
       {statusMsg && (
-        <div className="flex items-center justify-between p-3 rounded-lg bg-[#06457F] border border-[#5379AE]/30 text-[#A8C4EC] text-sm">
+        <div className="flex items-center justify-between p-3 rounded-[8px] bg-[#06457F] border border-[#5379AE]/10 text-[#A8C4EC] text-sm">
           <span>{statusMsg}</span>
           <button onClick={() => setStatusMsg('')} className="text-xs underline">
             Dismiss
@@ -123,20 +121,17 @@ export function EventsPage({ token }) {
           const disabled = isPast || isSoldOut || !token;
 
           return (
-            <Card key={ev._id} className="flex flex-col justify-between space-y-4">
-              <div className="flex justify-between items-start gap-3">
-                <div>
-                  <h3 className="text-lg font-medium text-white">{ev.name}</h3>
-                  <p className="text-xs text-[#A8C4EC]/80 mt-1">
-                    {ev.event_code} · {ev.category} · {ev.venue}
-                  </p>
-                </div>
-                <Badge>${ev.ticket_price}</Badge>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-[#5379AE]/20">
-                <p className="text-xs text-[#A8C4EC]">
-                  {new Date(ev.date_time).toLocaleString()} · {ev.seats_available} seats left
-                </p>
+            <TicketStub
+              key={ev._id}
+              code={ev.event_code}
+              category={ev.category}
+              title={ev.name}
+              subtitle={ev.venue}
+              meta={new Date(ev.date_time).toLocaleString()}
+              price={`$${ev.ticket_price}`}
+              seatsAvailable={ev.seats_available}
+              maxSeats={Math.max(ev.seats_available, 100)}
+              action={
                 <Button
                   type="button"
                   variant="primary"
@@ -148,8 +143,8 @@ export function EventsPage({ token }) {
                 >
                   {isSoldOut ? 'Sold Out' : isPast ? 'Past Event' : 'Book'}
                 </Button>
-              </div>
-            </Card>
+              }
+            />
           );
         })}
       </div>

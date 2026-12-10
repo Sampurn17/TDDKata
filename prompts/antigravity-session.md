@@ -261,3 +261,18 @@ Ran `npm test` in `server/`: all 3 test suites (`auth.test.js`, `events.test.js`
 
 Skipped: Executing `npm run seed` against the database.
 Risk: `npm run seed` upserts by `event_code` into the database configured by `MONGODB_URI`.
+
+## Prompt
+Upgrade client/ design tokens and navigation shell following strict anti-slop craft: (1) load Plus Jakarta Sans (headings weight 500, sentence case) and configure our dual-palette system—deep navy #262B40, elevated #2C444C, sapphire accent #0474C4, ice-blue #A8C4EC, and warm cream surfaces #FDFBD4 / #EBFDD4 / #FDE7D4 with 1px hairline borders (6–10% opacity), zero purple gradients, zero gradient text, zero colored box-shadow glows, strict 4px spacing scale, and sized radii (6px tags, 8px buttons/inputs, 14px cards); (2) build Screen 1 (/login and /register) inspired by a clean split-screen layout—left deep-navy #262B40 panel with real venue photography, plain headline explaining seat reservation, and zero fake user counts/emoji pills; right warm-cream #FDFBD4 form card with Sign in / Register tabs, role selector, inline validation, and single #0474C4 primary CTA; and (3) build a persistent responsive sidebar (desktop) + mobile drawer with line icons (Explore Events, My Bookings, Categories, Profile, Notifications badge/popover, Admin Dashboard for admins, and Logout) plus toast notifications and skeleton loaders. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Upgraded `client/` with the dual-palette design system, split-screen auth, and persistent sidebar shell:
+- **Split-Screen Auth**: Updated [LoginPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/LoginPage.jsx) and [RegisterPage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/RegisterPage.jsx) with a deep-navy `#262B40` left panel (venue photography + plain seat-reservation copy) and a warm-cream `#FDFBD4` right form card (`14px` radius, Sign in / Register tabs, password visibility toggle, role selector, and `46px` `#0474C4` primary CTA).
+- **Persistent Sidebar & Mobile Drawer**: Created [Sidebar.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/Sidebar.jsx) with line icons for Explore Events, My Bookings, Categories, Profile, Notifications popover, Admin Dashboard (admin-only), and Logout, plus mobile drawer toggle.
+- **Profile, Toast & Skeleton**: Added [ProfilePage.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/pages/ProfilePage.jsx) wired to `GET /api/auth/me`, [Toast.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Toast.jsx), and [Skeleton.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/components/ui/Skeleton.jsx).
+- **Routing**: Updated [App.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/App.jsx) to render `/login` and `/register` full-viewport and wrap `/`, `/events`, `/bookings`, `/profile`, and `/admin` in the `Sidebar` shell.
+
+Ran `npm run build` in `client/`: built cleanly in 2.25s (55 modules).
+
+Skipped: Wiring `Toast` and `Skeleton` into `EventsPage.jsx` / `BookingsPage.jsx` (they currently use inline status banners).
+Risk: Venue photo on `/login` and `/register` loads from Unsplash and requires internet access.

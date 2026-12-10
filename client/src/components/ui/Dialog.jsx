@@ -7,7 +7,7 @@ export function Dialog({ open, onClose, title, children }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-[#2C444C] border border-[#5379AE]/30 p-6 space-y-4"
+        className="animate-modal-enter w-full max-w-md rounded-[14px] bg-[#2C444C] border border-[#5379AE]/10 p-6 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -15,7 +15,7 @@ export function Dialog({ open, onClose, title, children }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-[#A8C4EC] hover:text-white transition"
+            className="text-sm text-[#A8C4EC] hover:text-white transition-colors duration-150"
           >
             Close
           </button>

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { EventsPage } from './pages/EventsPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { AdminPage } from './pages/AdminPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 const parseRoleFromToken = (token) => {
   try {
@@ -15,6 +16,15 @@ const parseRoleFromToken = (token) => {
     return 'user';
   }
 };
+
+function AppShell({ token, role, onLogout, children }) {
+  return (
+    <div className="min-h-screen bg-[#262B40] text-white md:flex">
+      <Sidebar token={token} role={role} onLogout={onLogout} />
+      <main className="flex-1 max-w-5xl mx-auto px-6 py-8 w-full">{children}</main>
+    </div>
+  );
+}
 
 export default function App() {
   const [token, setToken] = useState(() => localStorage.getItem('token') || '');
@@ -37,32 +47,69 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-[#262B40] text-white">
-        <Navbar token={token} role={role} onLogout={handleLogout} />
-        <main className="max-w-5xl mx-auto px-6 py-8">
-          <Routes>
-            <Route path="/" element={<HomePage token={token} />} />
-            <Route
-              path="/login"
-              element={token ? <Navigate to="/events" replace /> : <LoginPage onAuthSuccess={handleAuthSuccess} />}
-            />
-            <Route
-              path="/register"
-              element={token ? <Navigate to="/events" replace /> : <RegisterPage onAuthSuccess={handleAuthSuccess} />}
-            />
-            <Route path="/events" element={<EventsPage token={token} />} />
-            <Route
-              path="/bookings"
-              element={token ? <BookingsPage /> : <Navigate to="/login" replace />}
-            />
-            <Route
-              path="/admin"
-              element={token && role === 'admin' ? <AdminPage /> : <Navigate to="/events" replace />}
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-      </div>
+      <Routes>
+        <Route
+          path="/login"
+          element={token ? <Navigate to="/events" replace /> : <LoginPage onAuthSuccess={handleAuthSuccess} />}
+        />
+        <Route
+          path="/register"
+          element={token ? <Navigate to="/events" replace /> : <RegisterPage onAuthSuccess={handleAuthSuccess} />}
+        />
+        <Route
+          path="/"
+          element={
+            <AppShell token={token} role={role} onLogout={handleLogout}>
+              <HomePage token={token} />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <AppShell token={token} role={role} onLogout={handleLogout}>
+              <EventsPage token={token} />
+            </AppShell>
+          }
+        />
+        <Route
+          path="/bookings"
+          element={
+            token ? (
+              <AppShell token={token} role={role} onLogout={handleLogout}>
+                <BookingsPage />
+              </AppShell>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            token ? (
+              <AppShell token={token} role={role} onLogout={handleLogout}>
+                <ProfilePage />
+              </AppShell>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            token && role === 'admin' ? (
+              <AppShell token={token} role={role} onLogout={handleLogout}>
+                <AdminPage />
+              </AppShell>
+            ) : (
+              <Navigate to="/events" replace />
+            )
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   );
 }
