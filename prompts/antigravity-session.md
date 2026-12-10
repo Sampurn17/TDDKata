@@ -65,3 +65,18 @@ Ran `npm test -- tests/events.test.js` in `server/`: all 9 tests failed (RED), c
 
 Skipped: Event routes, controllers, and services (per TDD RED phase).
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `events.test.js` can connect to MongoDB and exercise the routes.
+
+## Prompt
+Implement the /api/events routes, controller, and service layer in server/src/ so all tests in events.test.js pass. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Implemented the `/api/events` service, controller, and routes in `server/src/`:
+- [eventService.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/services/eventService.js): Added `createEvent` (blocks duplicate `event_code` with `400`), `getUpcomingEvents` (`date_time >= now`), `searchEvents` (filters by `name`, `venue`, `category`, `startDate`/`endDate`, `minPrice`/`maxPrice`), `updateEvent` (blocks duplicate `event_code` with `400`), `deleteEvent`, and `addSeats` (`$inc` on `seats_available`).
+- [eventController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/eventController.js): Added thin controller handlers delegating to `eventService`.
+- [eventRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/eventRoutes.js): Wired `GET /`, `GET /search`, and admin-protected `POST /`, `PUT /:id`, `DELETE /:id`, and `POST /:id/add-seats`.
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Mounted `/api/events`.
+
+Ran `npm test -- tests/events.test.js` in `server/`: all 9 tests still fail at `connectDB()` with `MongoDB connection URI is not defined` because `MONGODB_URI_TEST` is not set.
+
+Skipped: Input validation for negative `seats` or invalid ObjectId formats.
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `events.test.js` can connect to MongoDB and verify the endpoints.
