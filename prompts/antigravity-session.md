@@ -94,3 +94,19 @@ Ran `npm test -- tests/bookings.test.js` in `server/`: all 4 tests failed (RED),
 
 Skipped: Booking routes, controllers, and services (per TDD RED phase).
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `bookings.test.js` can connect to MongoDB and exercise the endpoints.
+
+## Prompt
+Implement /api/events/:id/book, /api/bookings/me, and /api/bookings/:id/cancel in server/src/ via a booking service to make bookings.test.js pass. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md
+
+## Response
+Implemented the booking service, controller, and routes in `server/src/`:
+- [bookingService.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/services/bookingService.js): Added `bookEvent` (validates positive integer `tickets`, rejects past events, atomically decrements `seats_available` with `$gte` guard, creates `Booking` with `total_price` and `status: 'confirmed'`), `getUserBookings` (returns caller's bookings populated with `event`), and `cancelBooking` (enforces owner, blocks double-cancel and post-start cancel, sets `status: 'cancelled'`, restores `seats_available`).
+- [bookingController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/bookingController.js): Added `bookEvent`, `getMyBookings`, and `cancelBooking` handlers.
+- [bookingRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/bookingRoutes.js): Wired `GET /me` and `POST /:id/cancel` behind `authenticate`.
+- [eventRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/eventRoutes.js): Added `POST /:id/book` behind `authenticate`.
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Mounted `/api/bookings`.
+
+Ran `npm test -- tests/bookings.test.js` in `server/`: all 4 tests still fail at `connectDB()` with `MongoDB connection URI is not defined` because `MONGODB_URI_TEST` is not set.
+
+Skipped: MongoDB multi-document transaction wrapping `Booking.create` and `Event.findOneAndUpdate`.
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `bookings.test.js` can connect to MongoDB and verify the endpoints.
