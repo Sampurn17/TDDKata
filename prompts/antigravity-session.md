@@ -126,3 +126,15 @@ Ran `npm test` in `server/`: all 3 suites (18 tests) still fail at `connectDB()`
 
 Skipped: Refactoring `authController.js` (it already has custom `409`/`401` handling) and adding a separate schema-validation middleware.
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` before the test suite can connect to MongoDB and verify all 18 tests pass.
+
+## Prompt
+Update server/src/config/db.js (and test setup files if any) to always use process.env.MONGODB_URI instead of MONGODB_URI_TEST, create server/.env.example with placeholder PORT, MONGODB_URI, and JWT_SECRET, and run npm test in server/ to verify all 18 tests pass (fixing any test failures if found). Also append this exact prompt and your full unedited response to prompts/antigravity-session.md
+
+## Response
+Updated the database config and environment example, and verified all 18 tests pass:
+- [db.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/config/db.js): Updated `connectDB` to always use `process.env.MONGODB_URI`.
+- [.env.example](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/.env.example): Created with placeholder `PORT`, `MONGODB_URI`, and `JWT_SECRET`.
+- Ran `npm test` in `server/` (outside the sandbox for MongoDB Atlas network access): all 3 test suites (`events.test.js`, `auth.test.js`, `bookings.test.js`) and all 18 tests passed.
+
+Skipped: Modifying test files (none referenced `MONGODB_URI_TEST` directly).
+Risk: Running `npm test` clears `User`, `Event`, and `Booking` collections in the database pointed to by `MONGODB_URI`.
