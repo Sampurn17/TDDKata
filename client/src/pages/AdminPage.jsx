@@ -100,10 +100,10 @@ export function AdminPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-medium text-white">Admin panel</h1>
+      <h1 className="text-2xl font-medium text-[#0F172A]">Admin panel</h1>
 
       {statusMsg && (
-        <div className="flex items-center justify-between p-3 rounded-lg bg-[#06457F] border border-[#5379AE]/30 text-[#A8C4EC] text-sm">
+        <div className="flex items-center justify-between p-3 rounded-[8px] bg-[#4F46E5]/10 border border-[#4F46E5]/20 text-[#4F46E5] text-sm">
           <span>{statusMsg}</span>
           <button onClick={() => setStatusMsg('')} className="text-xs underline">
             Dismiss
@@ -113,7 +113,7 @@ export function AdminPage() {
 
       <Card>
         <form onSubmit={handleSaveEvent} className="space-y-4">
-          <h2 className="text-base font-medium text-white">
+          <h2 className="text-base font-medium text-[#0F172A]">
             {editingId ? 'Edit event' : 'Create event'}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -186,10 +186,10 @@ export function AdminPage() {
         {events.map((ev) => (
           <Card key={ev._id} className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h3 className="text-base font-medium text-white">
+              <h3 className="text-base font-medium text-[#0F172A]">
                 {ev.name} ({ev.event_code})
               </h3>
-              <p className="text-xs text-[#A8C4EC]/80 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 {ev.venue} · ${ev.ticket_price} · {ev.seats_available} seats
               </p>
             </div>

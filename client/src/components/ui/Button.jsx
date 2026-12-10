@@ -1,9 +1,10 @@
 export function Button({ variant = 'primary', className = '', ...props }) {
   const variants = {
-    primary: 'bg-[#0474C4] text-white hover:bg-[#0474C4]/90',
-    secondary: 'bg-[#2C444C] text-[#A8C4EC] border border-[#5379AE]/10 hover:border-[#5379AE]/30',
-    ghost: 'text-[#A8C4EC] hover:bg-[#2C444C]/60',
-    danger: 'bg-red-500/15 text-red-300 border border-red-400/20 hover:bg-red-500/25',
+    primary: 'bg-[#F97316] text-white hover:bg-[#EA580C]',
+    brand: 'bg-[#4F46E5] text-white hover:bg-[#4338CA]',
+    secondary: 'bg-white text-[#0F172A] border border-slate-200 hover:bg-slate-50',
+    ghost: 'text-[#0F172A] hover:bg-slate-100',
+    danger: 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100',
   };
 
   return (

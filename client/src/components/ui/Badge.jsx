@@ -1,8 +1,9 @@
 export function Badge({ variant = 'default', className = '', children }) {
   const variants = {
-    default: 'bg-[#06457F] text-[#A8C4EC] border border-[#5379AE]/10',
-    success: 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/20',
-    muted: 'bg-[#262B40] text-[#A8C4EC]/70 border border-[#5379AE]/10',
+    default: 'bg-[#4F46E5]/10 text-[#4F46E5] border border-[#4F46E5]/20',
+    accent: 'bg-[#F97316]/10 text-[#EA580C] border border-[#F97316]/20',
+    success: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+    muted: 'bg-slate-100 text-slate-600 border border-slate-200',
   };
 
   return (

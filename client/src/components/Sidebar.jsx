@@ -15,14 +15,14 @@ export function Sidebar({ token, role, onLogout }) {
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-3 py-2 rounded-[8px] text-sm font-medium transition-colors duration-150 ${
-      isActive ? 'bg-[#06457F] text-white' : 'text-[#A8C4EC] hover:bg-[#2C444C]/70'
+      isActive ? 'bg-[#4F46E5] text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
     }`;
 
   const navContent = (
     <div className="flex flex-col h-full justify-between p-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between px-2">
-          <Link to="/" className="text-base font-medium text-white" onClick={() => setMobileOpen(false)}>
+          <Link to="/" className="text-base font-medium text-[#0F172A]" onClick={() => setMobileOpen(false)}>
             Event Booking
           </Link>
           {token && <Badge>{role}</Badge>}
@@ -39,10 +39,6 @@ export function Sidebar({ token, role, onLogout }) {
               <span>My Bookings</span>
             </NavLink>
           )}
-          <NavLink to="/events?view=categories" className={linkClass} onClick={() => setMobileOpen(false)}>
-            <Icon d="M4 6h16M4 12h16M4 18h10" />
-            <span>Categories</span>
-          </NavLink>
           {token && (
             <NavLink to="/profile" className={linkClass} onClick={() => setMobileOpen(false)}>
               <Icon d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
@@ -61,7 +57,7 @@ export function Sidebar({ token, role, onLogout }) {
           <button
             type="button"
             onClick={() => setNotifOpen(!notifOpen)}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-sm font-medium text-[#A8C4EC] hover:bg-[#2C444C]/70 transition-colors duration-150"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors duration-150"
           >
             <span className="flex items-center gap-3">
               <Icon d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
@@ -70,14 +66,14 @@ export function Sidebar({ token, role, onLogout }) {
             <Badge>1</Badge>
           </button>
           {notifOpen && (
-            <div className="mt-2 rounded-[8px] bg-[#2C444C] border border-[#5379AE]/20 p-3 text-xs text-[#A8C4EC]">
+            <div className="mt-2 rounded-[8px] bg-[#F8FAFC] border border-slate-200 p-3 text-xs text-slate-600">
               Real-time seat availability is active for all upcoming events.
             </div>
           )}
         </div>
       </div>
 
-      <div className="pt-4 border-t border-[#5379AE]/10 space-y-2">
+      <div className="pt-4 border-t border-slate-200 space-y-2">
         {token ? (
           <Button variant="secondary" className="w-full" onClick={onLogout}>
             Logout
@@ -102,28 +98,28 @@ export function Sidebar({ token, role, onLogout }) {
 
   return (
     <>
-      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-[#262B40] border-b border-[#5379AE]/10">
-        <Link to="/" className="text-base font-medium text-white">
+      <div className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-white border-b border-slate-200">
+        <Link to="/" className="text-base font-medium text-[#0F172A]">
           Event Booking
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="px-3 py-1.5 rounded-[8px] text-sm text-[#A8C4EC] border border-[#5379AE]/20"
+          className="px-3 py-1.5 rounded-[8px] text-sm text-[#0F172A] border border-slate-200"
         >
           {mobileOpen ? 'Close' : 'Menu'}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-[#262B40]/80 backdrop-blur-sm" onClick={() => setMobileOpen(false)}>
-          <aside className="w-64 h-full bg-[#262B40] border-r border-[#5379AE]/10" onClick={(e) => e.stopPropagation()}>
+        <div className="md:hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)}>
+          <aside className="w-64 h-full bg-white border-r border-slate-200" onClick={(e) => e.stopPropagation()}>
             {navContent}
           </aside>
         </div>
       )}
 
-      <aside className="hidden md:block w-64 shrink-0 bg-[#262B40] border-r border-[#5379AE]/10 min-h-screen sticky top-0 h-screen">
+      <aside className="hidden md:block w-64 shrink-0 bg-white border-r border-slate-200 min-h-screen sticky top-0 h-screen">
         {navContent}
       </aside>
     </>

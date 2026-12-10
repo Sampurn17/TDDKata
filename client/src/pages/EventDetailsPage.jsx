@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { apiRequest } from '../api';
+import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Dialog } from '../components/ui/Dialog';
+import { Skeleton } from '../components/ui/Skeleton';
+
+export function EventDetailsPage({ token }) {
+  const { id } = useParams();
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [tickets, setTickets] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiRequest('/events')
+      .then((list) => {
+        const found = list.find((e) => e._id === id);
+        setEvent(found || null);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const handleConfirmBooking = async () => {
+    if (!event || submitting) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const booking = await apiRequest(`/events/${event._id}/book`, {
+        method: 'POST',
+        body: JSON.stringify({ tickets }),
+      });
+      setConfirmation(booking);
+      setModalOpen(false);
+      setEvent({ ...event, seats_available: event.seats_available - tickets });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) return <Skeleton />;
+  if (!event) {
+    return (
+      <Card className="space-y-3">
+        <p className="text-sm text-slate-600">Event not found.</p>
+        <Link to="/events">
+          <Button variant="secondary">Back to events</Button>
+        </Link>
+      </Card>
+    );
+  }
+
+  const isPast = new Date(event.date_time) <= new Date();
+  const isSoldOut = event.seats_available < 1;
+  const total = tickets * event.ticket_price;
+
+  if (confirmation) {
+    return (
+      <Card className="max-w-lg mx-auto space-y-4">
+        <Badge variant="success">Booking confirmed</Badge>
+        <h1 className="text-2xl font-medium text-[#0F172A]">{event.name}</h1>
+        <p className="text-sm text-slate-600">
+          Booking ID: <span className="font-mono text-[#0F172A]">{confirmation._id}</span>
+        </p>
+        <p className="text-sm text-slate-600">
+          {confirmation.tickets} ticket(s) · Total paid ${confirmation.total_price}
+        </p>
+        <div className="flex gap-3 pt-2">
+          <Link to="/bookings">
+            <Button variant="brand">View my bookings</Button>
+          </Link>
+          <Link to="/events">
+            <Button variant="secondary">Explore more events</Button>
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link to="/events" className="text-sm text-[#4F46E5] hover:underline">
+        Back to events
+      </Link>
+
+      <Card className="overflow-hidden p-0">
+        {event.image && (
+          <img src={event.image} alt={event.name} className="w-full h-64 object-cover" />
+        )}
+        <div className="p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <Badge>{event.category}</Badge>
+              <h1 className="text-2xl font-medium text-[#0F172A] mt-2">{event.name}</h1>
+            </div>
+            <span className="text-2xl font-semibold text-[#F97316]">${event.ticket_price}</span>
+          </div>
+
+          {event.description && <p className="text-sm text-slate-600">{event.description}</p>}
+
+          <div className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200 text-sm">
+            <div>
+              <p className="text-xs text-slate-500">Venue</p>
+              <p className="font-medium text-[#0F172A]">{event.venue}</p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Date & time</p>
+              <p className="font-medium text-[#0F172A]">{new Date(event.date_time).toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">Seats available</p>
+              <p className="font-medium text-[#0F172A]">{event.seats_available}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200">
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-slate-600">Quantity</span>
+              <div className="flex items-center border border-slate-200 rounded-[8px]">
+                <button
+                  type="button"
+                  onClick={() => setTickets((t) => Math.max(1, t - 1))}
+                  className="px-3 py-1.5 text-sm hover:bg-slate-100"
+                >
+                  -
+                </button>
+                <span className="px-4 py-1.5 text-sm font-medium">{tickets}</span>
+                <button
+                  type="button"
+                  onClick={() => setTickets((t) => Math.min(event.seats_available, t + 1))}
+                  className="px-3 py-1.5 text-sm hover:bg-slate-100"
+                >
+                  +
+                </button>
+              </div>
+              <span className="text-sm font-medium text-[#0F172A]">Total: ${total}</span>
+            </div>
+
+            {token ? (
+              <Button
+                variant="primary"
+                disabled={isPast || isSoldOut}
+                onClick={() => setModalOpen(true)}
+              >
+                {isSoldOut ? 'Sold out' : isPast ? 'Past event' : 'Book tickets'}
+              </Button>
+            ) : (
+              <Link to="/login">
+                <Button variant="primary">Sign in to book</Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      <Dialog open={modalOpen} onClose={() => setModalOpen(false)} title="Booking summary">
+        <div className="space-y-4">
+          <div className="space-y-1 text-sm text-slate-600">
+            <p className="font-medium text-[#0F172A]">{event.name}</p>
+            <p>
+              {tickets} ticket(s) × ${event.ticket_price} ={' '}
+              <span className="font-semibold text-[#F97316]">${total}</span>
+            </p>
+          </div>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="primary" disabled={submitting} onClick={handleConfirmBooking}>
+              {submitting ? 'Booking...' : 'Confirm booking'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </div>
+  );
+}
