@@ -244,3 +244,20 @@ Ran `npm test` in `server/`: **RED confirmed** (`auth.test.js` failed with `404`
 
 Skipped: Implementation of `Event`/`User` model updates, sorting, `/api/auth/me`, `/api/users/wishlist/:eventId`, and `git commit` (per RED-first discipline).
 Risk: None.
+
+## Prompt
+then update Event and User Mongoose models, controllers, and services in server/src/ to pass all tests and seed realistic event cover images and descriptions in a seed script (npm run seed). Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Updated `server/src/` to pass all new and existing tests and added the seed script:
+- [Event.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/models/Event.js): Added optional `image` and `description` fields.
+- [User.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/models/User.js): Added `wishlist` (`ObjectId[]` ref `Event`).
+- [eventService.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/services/eventService.js): Added `sort` support (`upcoming`, `price_asc`, `price_desc`) to `searchEvents`.
+- [authController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/authController.js) & [authRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/authRoutes.js): Added `GET /api/auth/me` behind `authenticate`.
+- [userController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/userController.js), [userRoutes.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/routes/userRoutes.js), & [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Added `POST /api/users/wishlist/:eventId` behind `authenticate` to toggle saved event IDs.
+- [seed.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/seed.js) & [package.json](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/package.json): Added `npm run seed` to upsert 3 realistic events with cover images and descriptions.
+
+Ran `npm test` in `server/`: all 3 test suites (`auth.test.js`, `events.test.js`, `bookings.test.js`) and all 19 tests passed.
+
+Skipped: Executing `npm run seed` against the database.
+Risk: `npm run seed` upserts by `event_code` into the database configured by `MONGODB_URI`.

@@ -8,6 +8,8 @@ const eventSchema = new mongoose.Schema({
   date_time: { type: Date, required: true },
   ticket_price: { type: Number, required: true },
   seats_available: { type: Number, required: true },
+  image: { type: String },
+  description: { type: String },
 });
 
 module.exports = mongoose.model('Event', eventSchema);

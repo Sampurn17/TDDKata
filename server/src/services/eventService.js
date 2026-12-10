@@ -13,7 +13,7 @@ const getUpcomingEvents = async () => {
   return Event.find({ date_time: { $gte: new Date() } }).sort({ date_time: 1 });
 };
 
-const searchEvents = async ({ name, venue, category, startDate, endDate, minPrice, maxPrice }) => {
+const searchEvents = async ({ name, venue, category, startDate, endDate, minPrice, maxPrice, sort }) => {
   const filter = {};
   if (name) filter.name = new RegExp(name, 'i');
   if (venue) filter.venue = new RegExp(venue, 'i');
@@ -31,7 +31,13 @@ const searchEvents = async ({ name, venue, category, startDate, endDate, minPric
     if (maxPrice !== undefined) filter.ticket_price.$lte = Number(maxPrice);
   }
 
-  return Event.find(filter);
+  const sortMap = {
+    upcoming: { date_time: 1 },
+    price_asc: { ticket_price: 1 },
+    price_desc: { ticket_price: -1 },
+  };
+
+  return Event.find(filter).sort(sortMap[sort] || {});
 };
 
 const updateEvent = async (id, data) => {
