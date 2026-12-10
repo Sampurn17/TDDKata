@@ -138,3 +138,18 @@ Updated the database config and environment example, and verified all 18 tests p
 
 Skipped: Modifying test files (none referenced `MONGODB_URI_TEST` directly).
 Risk: Running `npm test` clears `User`, `Event`, and `Booking` collections in the database pointed to by `MONGODB_URI`.
+
+## Prompt
+Ensure cors is enabled in server/src/app.js for http://localhost:5173, then scaffold a React + Vite + TailwindCSS app in client/ connected to http://localhost:5000/api. Build Login/Register forms (storing JWT and role), an Upcoming Events dashboard with search/filters (name, venue, category, date range, price range), and a Book modal/button disabled when sold out or past start time. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Enabled CORS and scaffolded the React + Vite + TailwindCSS frontend:
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Installed `cors` and enabled `cors({ origin: 'http://localhost:5173' })`.
+- `client/`: Scaffolded Vite + React + TailwindCSS v4 ([package.json](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/package.json), [vite.config.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/vite.config.js), [index.html](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/index.html), [index.css](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/index.css), [main.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/main.jsx)).
+- [api.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/api.js): Added `apiRequest` helper targeting `http://localhost:5000/api` with `Authorization: Bearer <token>`.
+- [App.jsx](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/client/src/App.jsx): Implemented Login/Register forms (storing `token` and `role` in `localStorage`), Upcoming Events dashboard with search/filters (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`), and a Book modal/button disabled when `seats_available < 1` or `date_time <= now`.
+
+Installed `client/` dependencies and ran `npm run build` in `client/`: built cleanly in 718ms.
+
+Skipped: My Bookings / Cancel UI and Admin event management UI (not requested).
+Risk: The frontend expects the backend server to be running on `http://localhost:5000`.
