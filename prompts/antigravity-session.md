@@ -1,2 +1,35 @@
-﻿# Antigravity + Gemini Session Log
+# Antigravity + Gemini Session Log
 
+
+## Prompt
+Read AGENTS.md. Scaffold a minimal Node.js + Express + Mongoose + Jest + Supertest backend in /server with src/config/db.js (using MONGODB_URI and MONGODB_URI_TEST when NODE_ENV=test, real MongoDB only), src/app.js (exporting Express app with express.json() and GET /api/health), src/server.js, and Mongoose models in src/models/: User (name, email unique, password, role default 'user'), Event (event_code unique, name, venue, category, date_time, ticket_price, seats_available), and Booking (user ref, event ref, tickets, total_price, booked_at, status default 'confirmed'). Create no routes yet.
+
+## Response
+Scaffolded the minimal Node.js + Express + Mongoose + Jest + Supertest backend in `server/`:
+
+- [package.json](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/package.json): Configured `express`, `mongoose`, `dotenv`, `jest`, and `supertest`, with `start` and `test` (`jest --runInBand`) scripts; dependencies installed.
+- [db.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/config/db.js): Exports `connectDB`, selecting `MONGODB_URI_TEST` when `NODE_ENV === 'test'` and `MONGODB_URI` otherwise.
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Exports the Express app with `express.json()` and `GET /api/health` (`{ status: 'ok' }`).
+- [server.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/server.js): Loads `.env`, connects to MongoDB via `connectDB()`, and starts listening on `PORT` (default `5000`).
+- Models in `server/src/models/`:
+  - [User.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/models/User.js): `name`, `email` (unique), `password`, `role` (default `'user'`).
+  - [Event.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/models/Event.js): `event_code` (unique), `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`.
+  - [Booking.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/models/Booking.js): `user` (ref `User`), `event` (ref `Event`), `tickets`, `total_price`, `booked_at` (default `Date.now`), `status` (default `'confirmed'`).
+
+Verified with `node -e` that `app.js`, `db.js`, and all three models load without errors.
+
+Skipped: Live MongoDB connection and `GET /api/health` HTTP test were not run (no `.env` / `MONGODB_URI` configured yet).
+Risk: `server.js` will exit with code 1 until `MONGODB_URI` (or `MONGODB_URI_TEST` in test mode) is set.
+
+## Prompt
+Let's start TDD for auth. Write Supertest tests in server/tests/auth.test.js for POST /api/auth/register (default role 'user', optional 'admin', duplicate email error) and POST /api/auth/login (returns JWT, invalid password error). Stop after writing the failing tests. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md
+
+## Response
+Created failing Supertest tests in [auth.test.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/tests/auth.test.js) covering:
+- `POST /api/auth/register`: default role `'user'`, optional role `'admin'`, and duplicate email error.
+- `POST /api/auth/login`: returns a JWT on valid credentials and `401` on invalid password.
+
+Ran `npm test` in `server/`: all 5 tests failed (RED), currently blocked at `connectDB()` because `MONGODB_URI_TEST` is not defined.
+
+Skipped: Auth routes, controllers, and services (per TDD RED phase).
+Risk: `MONGODB_URI_TEST` (and `JWT_SECRET` for GREEN) must be configured in `server/.env` before running against a real MongoDB instance.
