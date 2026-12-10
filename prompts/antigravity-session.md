@@ -80,3 +80,17 @@ Ran `npm test -- tests/events.test.js` in `server/`: all 9 tests still fail at `
 
 Skipped: Input validation for negative `seats` or invalid ObjectId formats.
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `events.test.js` can connect to MongoDB and verify the endpoints.
+
+## Prompt
+Write failing Supertest tests in server/tests/bookings.test.js for: POST /api/events/:id/book (decrements seats_available, saves total_price, booked_at, status: 'confirmed'; rejects tickets < 1, non-integers, tickets > seats_available, and past events without changing seats), GET /api/bookings/me (caller's bookings only), and POST /api/bookings/:id/cancel (owner only before event start, sets 'cancelled' and restores seats, blocks double-cancel). Tests only. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Created failing Supertest tests in [bookings.test.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/tests/bookings.test.js) covering:
+- `POST /api/events/:id/book`: decrements `seats_available`, saves `total_price`, `booked_at`, and `status: 'confirmed'`; rejects `tickets < 1`, non-integers, `tickets > seats_available`, and past events without changing `seats_available`.
+- `GET /api/bookings/me`: returns only the caller's bookings.
+- `POST /api/bookings/:id/cancel`: owner-only before event start (`403` for non-owner), sets `status: 'cancelled'`, restores `seats_available`, and blocks double-cancel (`400`).
+
+Ran `npm test -- tests/bookings.test.js` in `server/`: all 4 tests failed (RED), currently blocked at `connectDB()` because `MONGODB_URI_TEST` is not defined.
+
+Skipped: Booking routes, controllers, and services (per TDD RED phase).
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `bookings.test.js` can connect to MongoDB and exercise the endpoints.
