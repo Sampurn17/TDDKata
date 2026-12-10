@@ -3,11 +3,11 @@ export function Dialog({ open, onClose, title, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#262B40]/60 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="animate-modal-enter w-full max-w-md rounded-[14px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 space-y-4 shadow-lg"
+        className="animate-modal-enter w-full max-w-md rounded-[14px] bg-white dark:bg-[#2C444C] border border-[#5379AE]/10 dark:border-[#5379AE]/20 p-6 space-y-4 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -15,7 +15,7 @@ export function Dialog({ open, onClose, title, children }) {
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-slate-500 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white transition-colors duration-150"
+            className="text-sm text-slate-500 dark:text-[#A8C4EC] hover:text-[#0F172A] dark:hover:text-white transition-colors duration-150"
           >
             Close
           </button>

@@ -73,25 +73,31 @@ export function EventsPage({ token }) {
       <h1 className="text-2xl font-medium text-[#0F172A] dark:text-white">Explore events</h1>
 
       <Card className="space-y-4">
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => {
-                const next = { ...filters, category: cat };
-                setFilters(next);
-                fetchEvents(next);
-              }}
-              className={`px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors duration-150 ${
-                filters.category === cat
-                  ? 'bg-[#4F46E5] text-white'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="relative flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => {
+            const isActive = filters.category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  const next = { ...filters, category: cat };
+                  setFilters(next);
+                  fetchEvents(next);
+                }}
+                className={`relative px-4 py-2 rounded-[6px] text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isActive
+                    ? 'text-white z-10'
+                    : 'text-slate-600 dark:text-[#A8C4EC] hover:bg-[#EBFDD4] dark:hover:bg-[#2C444C]/50'
+                }`}
+              >
+                {isActive && (
+                  <span className="absolute inset-0 bg-[#0474C4] rounded-[6px] shadow-sm -z-10 animate-modal-enter" />
+                )}
+                <span className="relative">{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -136,13 +142,13 @@ export function EventsPage({ token }) {
               setFilters(next);
               fetchEvents(next);
             }}
-            className="w-full rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#4F46E5] transition-colors"
+            className="w-full rounded-[8px] bg-white dark:bg-[#262B40] border border-[#5379AE]/10 dark:border-[#5379AE]/20 px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#0474C4] transition-colors"
           >
             <option value="upcoming">Upcoming</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
           </select>
-          <Button type="button" variant="brand" onClick={() => fetchEvents(filters)}>
+          <Button type="button" variant="primary" onClick={() => fetchEvents(filters)}>
             Apply filters
           </Button>
         </div>

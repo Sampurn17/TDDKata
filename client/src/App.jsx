@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { LogOut, Moon, Sun } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
+import { UserProfileDropdown } from './components/UserProfileDropdown';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { EventsPage } from './pages/EventsPage';
@@ -23,40 +24,26 @@ function AppShell({ token, role, dark, onToggleDark, onLogout, children }) {
   const navigate = useNavigate();
   
   return (
-    <div className={`min-h-screen ${dark ? 'dark bg-[#0F172A]' : 'bg-[#F8FAFC]'}`}>
+    <div className={`min-h-screen ${dark ? 'dark bg-[#262B40]' : 'bg-[#FDFBD4]'}`}>
       <div className="md:flex">
         <Sidebar token={token} role={role} dark={dark} onToggleDark={onToggleDark} onLogout={onLogout} />
         <div className="flex-1 flex flex-col">
           {token && (
             <header className={`sticky top-0 z-30 h-14 flex items-center justify-end px-6 gap-3 border-b ${
-              dark ? 'bg-[#0F172A] border-slate-800' : 'bg-white border-slate-200'
+              dark ? 'bg-[#262B40] border-[#5379AE]/20' : 'bg-white border-[#5379AE]/10'
             }`}>
+              <UserProfileDropdown role={role} onLogout={onLogout} />
               <button
                 type="button"
                 onClick={onToggleDark}
                 aria-label="Toggle theme"
                 className={`p-2 rounded-[8px] border transition-colors ${
                   dark 
-                    ? 'border-slate-700 text-slate-200 hover:bg-slate-800' 
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                    ? 'border-[#5379AE]/20 text-[#A8C4EC] hover:bg-[#2C444C]' 
+                    : 'border-[#5379AE]/10 text-slate-600 hover:bg-[#EBFDD4]'
                 }`}
               >
                 {dark ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onLogout();
-                  navigate('/');
-                }}
-                aria-label="Logout"
-                className={`p-2 rounded-[8px] border transition-colors ${
-                  dark
-                    ? 'border-slate-700 text-slate-200 hover:bg-red-950/40 hover:text-red-400'
-                    : 'border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600'
-                }`}
-              >
-                <LogOut size={16} />
               </button>
             </header>
           )}
