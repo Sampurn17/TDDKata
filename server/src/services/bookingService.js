@@ -1,21 +1,16 @@
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
-
-const createError = (message, status) => {
-  const err = new Error(message);
-  err.status = status;
-  return err;
-};
+const AppError = require('../utils/AppError');
 
 const bookEvent = async (userId, eventId, tickets) => {
   if (!Number.isInteger(tickets) || tickets < 1) {
-    throw createError('Tickets must be a positive integer', 400);
+    throw new AppError('Tickets must be a positive integer', 400);
   }
 
   const event = await Event.findById(eventId);
-  if (!event) throw createError('Event not found', 404);
+  if (!event) throw new AppError('Event not found', 404);
   if (event.date_time <= new Date()) {
-    throw createError('Cannot book a past event', 400);
+    throw new AppError('Cannot book a past event', 400);
   }
 
   const updatedEvent = await Event.findOneAndUpdate(
@@ -24,7 +19,7 @@ const bookEvent = async (userId, eventId, tickets) => {
     { new: true }
   );
   if (!updatedEvent) {
-    throw createError('Not enough seats available', 400);
+    throw new AppError('Not enough seats available', 400);
   }
 
   return Booking.create({
@@ -42,16 +37,16 @@ const getUserBookings = async (userId) => {
 
 const cancelBooking = async (userId, bookingId) => {
   const booking = await Booking.findById(bookingId).populate('event');
-  if (!booking) throw createError('Booking not found', 404);
+  if (!booking) throw new AppError('Booking not found', 404);
 
   if (booking.user.toString() !== userId) {
-    throw createError('Forbidden', 403);
+    throw new AppError('Forbidden', 403);
   }
   if (booking.status === 'cancelled') {
-    throw createError('Booking already cancelled', 400);
+    throw new AppError('Booking already cancelled', 400);
   }
   if (booking.event.date_time <= new Date()) {
-    throw createError('Cannot cancel after event start', 400);
+    throw new AppError('Cannot cancel after event start', 400);
   }
 
   booking.status = 'cancelled';

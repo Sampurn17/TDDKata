@@ -110,3 +110,19 @@ Ran `npm test -- tests/bookings.test.js` in `server/`: all 4 tests still fail at
 
 Skipped: MongoDB multi-document transaction wrapping `Booking.create` and `Event.findOneAndUpdate`.
 Risk: `MONGODB_URI_TEST` must be set in `server/.env` before `bookings.test.js` can connect to MongoDB and verify the endpoints.
+
+## Prompt
+Refactor server/src/ to centralize error handling and request validation into clean middleware/helpers following SOLID principles. Keep API behavior identical and ensure all tests stay green. Also append this exact prompt and your full unedited response to prompts/antigravity-session.md.
+
+## Response
+Refactored `server/src/` to centralize error handling:
+- [AppError.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/utils/AppError.js): Added `AppError` class carrying HTTP `status` and `message`.
+- [errorHandler.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/middleware/errorHandler.js): Added `asyncHandler` wrapper and centralized `errorHandler` middleware (mapping `err.status` and Mongoose `ValidationError` to `400`).
+- [eventService.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/services/eventService.js) & [bookingService.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/services/bookingService.js): Replaced local `createError` helpers with `AppError`.
+- [eventController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/eventController.js) & [bookingController.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/controllers/bookingController.js): Wrapped handlers with `asyncHandler` and removed per-controller `try/catch` and `handleError` boilerplate.
+- [app.js](file:///c:/Users/sampu/OneDrive/Desktop/TDDKata/server/src/app.js): Registered `errorHandler` middleware.
+
+Ran `npm test` in `server/`: all 3 suites (18 tests) still fail at `connectDB()` with `MongoDB connection URI is not defined` because `MONGODB_URI_TEST` is not set.
+
+Skipped: Refactoring `authController.js` (it already has custom `409`/`401` handling) and adding a separate schema-validation middleware.
+Risk: `MONGODB_URI_TEST` must be set in `server/.env` before the test suite can connect to MongoDB and verify all 18 tests pass.

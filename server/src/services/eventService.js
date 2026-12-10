@@ -1,15 +1,10 @@
 const Event = require('../models/Event');
-
-const createError = (message, status) => {
-  const err = new Error(message);
-  err.status = status;
-  return err;
-};
+const AppError = require('../utils/AppError');
 
 const createEvent = async (data) => {
   const existing = await Event.findOne({ event_code: data.event_code });
   if (existing) {
-    throw createError('Duplicate event_code', 400);
+    throw new AppError('Duplicate event_code', 400);
   }
   return Event.create(data);
 };
@@ -43,17 +38,17 @@ const updateEvent = async (id, data) => {
   if (data.event_code) {
     const existing = await Event.findOne({ event_code: data.event_code, _id: { $ne: id } });
     if (existing) {
-      throw createError('Duplicate event_code', 400);
+      throw new AppError('Duplicate event_code', 400);
     }
   }
   const event = await Event.findByIdAndUpdate(id, data, { new: true, runValidators: true });
-  if (!event) throw createError('Event not found', 404);
+  if (!event) throw new AppError('Event not found', 404);
   return event;
 };
 
 const deleteEvent = async (id) => {
   const event = await Event.findByIdAndDelete(id);
-  if (!event) throw createError('Event not found', 404);
+  if (!event) throw new AppError('Event not found', 404);
   return event;
 };
 
@@ -63,7 +58,7 @@ const addSeats = async (id, seats) => {
     { $inc: { seats_available: Number(seats) } },
     { new: true }
   );
-  if (!event) throw createError('Event not found', 404);
+  if (!event) throw new AppError('Event not found', 404);
   return event;
 };
 
