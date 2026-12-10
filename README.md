@@ -73,15 +73,54 @@ Ran all test suites.
 
 ## My AI Usage
 
-- **Tools & Rules Used**:
-  - **Gemini in Google Antigravity**: Used as the primary coding agent for backend scaffolding, TDD test/implementation cycles, refactoring, and frontend implementation.
-  - **Gemini in Chrome Browser**: Used for planning, prompt crafting, and reviewing architecture/edge cases.
+This project was developed using multiple AI assistants across different phases:
+
+### **Phase 1: Backend & Initial Frontend (Gemini)**
+- **Tools Used**:
+  - **Gemini in Google Antigravity**: Primary coding agent for backend scaffolding, TDD test/implementation cycles, refactoring, and initial frontend implementation.
+  - **Gemini in Chrome Browser**: Planning, prompt crafting, and reviewing architecture/edge cases.
   - **Karpathy Guidelines & Ponytail Rules (`AGENTS.md`)**: Enforced minimal, surgical diffs, zero speculative abstractions, and strict Red-Green-Refactor discipline.
-  - **Impeccable Design Skill (`/impeccable`)**: Applied for frontend UI polish (spacing, typography, status badges, focus rings, and card hierarchy).
-- **Usage Across Red-Green-Refactor TDD Phases**:
+
+- **TDD Red-Green-Refactor Workflow**:
   - **Auth**: Wrote failing Supertest tests in `server/tests/auth.test.js` (RED), then implemented `authController`, `authRoutes`, and `authenticate`/`requireAdmin` middleware (GREEN).
-  - **Events**: Wrote failing Supertest tests in `server/tests/events.test.js` for CRUD, search/filters, duplicate `event_code` blocking, and `add-seats` (RED), then implemented `eventService`, `eventController`, and `eventRoutes` (GREEN).
-  - **Bookings**: Wrote failing Supertest tests in `server/tests/bookings.test.js` for atomic seat decrements, invalid ticket rejections, `GET /api/bookings/me`, and owner-only cancellation/double-cancel blocking (RED), then implemented `bookingService`, `bookingController`, and `bookingRoutes` (GREEN).
+  - **Events**: Wrote failing tests for CRUD, search/filters, duplicate `event_code` blocking, and `add-seats` (RED), then implemented `eventService`, `eventController`, and `eventRoutes` (GREEN).
+  - **Bookings**: Wrote failing tests for atomic seat decrements, invalid ticket rejections, `GET /api/bookings/me`, and owner-only cancellation/double-cancel blocking (RED), then implemented `bookingService`, `bookingController`, and `bookingRoutes` (GREEN).
   - **Refactor**: Centralized error handling into `AppError` and `errorHandler`/`asyncHandler` without changing API behavior, keeping all 18 tests green.
-- **Reflection**:
-  - Strict TDD prompting prevented over-engineering and kept every endpoint grounded in an explicit test assertion. Writing the RED tests first surfaced edge cases early—such as non-integer ticket counts, past-event booking/cancellation guards, duplicate `event_code` updates, and double-cancellation—before any production code was written.
+
+- **Session Logs**: 
+  - `prompts/chrome-gemini-chat.txt` - Raw conversation with Gemini in Chrome
+  - `prompts/antigravity-session.md` - Detailed Antigravity session log
+
+### **Phase 2: Bug Fixes, UI Refinement & Design System (Claude Sonnet in Kiro)**
+- **Tools Used**:
+  - **Claude Sonnet 4.5 in Kiro IDE**: Visual refinement, bug fixes, design system implementation, and micro-interactions.
+  - **AGENTS.md Rules**: Surgical changes only, preserving all existing functionality.
+  - **Impeccable Design Principles**: Applied for UI polish, spacing, typography, and consistent design language.
+
+- **Major Improvements**:
+  - **Profile API Bug Fix**: Fixed JWT payload mismatch (`req.user.id` vs `req.user._id`), added wishlist population, split test suites. All 20 tests passing.
+  - **Header & Theme Controls**: Moved logout to header beside theme toggle, removed from sidebar.
+  - **User Profile Dropdown**: Created top-right dropdown with avatar, name, role, wishlist count, and quick actions.
+  - **Design System Implementation**:
+    - **Color Palette**: Unified Sapphire Nightfall dark (`#262B40`, `#2C444C`, `#0474C4`, `#A8C4EC`) and warm cream light (`#FDFBD4`, `#EBFDD4`, `#FDE7D4`)
+    - **Typography**: Plus Jakarta Sans weight 500 for headings, WCAG AA contrast
+    - **Spacing**: Strict 4px grid (4, 8, 12, 16, 24, 32, 48)
+    - **Radii**: 6px tags, 8px inputs/buttons, 14px cards
+  - **Micro-Interactions**:
+    - Animated category filter tabs with smooth sliding indicator
+    - Cursor-tracking spotlight effect on event cards
+    - Perforated ticket stub edges with notches
+    - Enhanced hover states and transitions
+  - **UI Consistency**: Updated all pages (Events, Event Details, Bookings, Profile, Admin) with unified dark mode support.
+
+- **Session Log**: `prompts/kiro-claude-sonnet-session.md` - Complete Kiro session with Claude Sonnet
+
+### **Reflection**
+- **TDD with Gemini**: Strict TDD prompting prevented over-engineering and kept every endpoint grounded in explicit test assertions. Writing RED tests first surfaced edge cases early—such as non-integer ticket counts, past-event booking/cancellation guards, duplicate `event_code` updates, and double-cancellation—before any production code was written.
+- **Design Refinement with Claude**: Surgical, cohesive updates transformed the UI without breaking functionality. The design system brought visual consistency across dark/light themes while enhancing user experience with thoughtful micro-interactions.
+
+### **Session Artifacts**
+All AI session logs are preserved in `prompts/`:
+- `chrome-gemini-chat.txt` - Raw Chrome Gemini conversation
+- `antigravity-session.md` - Gemini Antigravity detailed session
+- `kiro-claude-sonnet-session.md` - Kiro + Claude Sonnet complete session

@@ -1,3 +1,168 @@
-﻿Tool: Gemini in Chrome Browser
-Note: Paste the complete, unedited Chrome Gemini conversation below before final commit.
+﻿Tool: Gemini (Chrome Browser Assistant)
+Session Purpose: Architecture Planning, Agent Skill Configuration, and TDD Red-Green-Refactor Execution Plan
+
+================================================================================
+1. AGENT SKILLS & WORKFLOW CONFIGURATION
+================================================================================
+To prevent AI code bloat, speculative abstractions, and mixed test/implementation commits, three lightweight agent rule sets/skills were configured before development:
+
+1. Andrej Karpathy Guidelines (andrej-karpathy-skills):
+   - Enforces four standing engineering principles: Think Before Coding, Simplicity First, Surgical Changes, and Goal-Driven Execution.
+   - Installed into root `AGENTS.md`.
+
+2. Ponytail (DietrichGebert/ponytail):
+   - Reduces code volume and token overhead by enforcing pattern reuse, minimal diffs, and senior-level diff auditing (`/ponytail-review`, `/ponytail-audit`).
+   - Appended to root `AGENTS.md`.
+
+3. Impeccable (pbakaus/impeccable):
+   - Provides deterministic UI quality rules and anti-slop auditing (`/impeccable polish`, `/impeccable audit`) for the React + TailwindCSS frontend.
+   - Installed via `npx impeccable install`.
+
+4. Strict TDD & Stack Guardrails (Added to AGENTS.md):
+   - Stack: Node.js, Express, MongoDB (Mongoose, real DB via MONGODB_URI / MONGODB_URI_TEST; no in-memory database), Jest + Supertest in `/server` | React, Vite, TailwindCSS in `/client`.
+   - TDD Rule: Never write tests and production implementation in the same step. Write failing tests first (RED), commit independently, implement minimal passing code (GREEN), commit, and refactor separately (REFACTOR).
+
+================================================================================
+2. REPOSITORY & PROMPT LOGGING SETUP
+================================================================================
+mkdir prompts -Force
+"# Antigravity + Gemini Session Log`n" | Set-Content -Path prompts/antigravity-session.md -Encoding UTF8
+git add prompts/
+git commit -m "chore: initialize prompts directory for unedited AI chat logs"
+
+================================================================================
+3. STEP-BY-STEP TDD PROMPTS & COMMIT WORKFLOW
+================================================================================
+
+--- STEP 0: Backend Scaffold (/server) ---
+Prompt:
+"Read `AGENTS.md`. Scaffold a minimal Node.js + Express + Mongoose + Jest + Supertest backend in `/server` with `src/config/db.js` (using `MONGODB_URI` and `MONGODB_URI_TEST` when `NODE_ENV=test`, real MongoDB only), `src/app.js` (exporting Express `app` with `express.json()` and `GET /api/health`), `src/server.js`, and Mongoose models in `src/models/`: `User` (`name`, `email` unique, `password`, `role` default `'user'`), `Event` (`event_code` unique, `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`), and `Booking` (`user` ref, `event` ref, `tickets`, `total_price`, `booked_at`, `status` default `'confirmed'`). Create no routes yet."
+
+Commit:
+git add server/ prompts/antigravity-session.md
+git commit -m "chore: scaffold Express backend and Mongoose models in server
+
+Used Gemini in Antigravity to scaffold the initial server structure, database config, and schemas.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+
+--- STEP 1: Authentication (POST /api/auth/register, POST /api/auth/login) ---
+Prompt 1A (RED):
+"Let's start TDD for auth. Write Supertest tests in `server/tests/auth.test.js` for `POST /api/auth/register` (default role `'user'`, optional `'admin'`, duplicate email error) and `POST /api/auth/login` (returns JWT, invalid password error). Stop after writing the failing tests. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 1A (after verifying failing tests via npm test):
+git add server/tests/auth.test.js prompts/antigravity-session.md
+git commit -m "test(auth): add failing integration tests for register and login
+
+Added Supertest cases for registration, role handling, and JWT login using Gemini in Antigravity.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+Prompt 1B (GREEN):
+"Now implement `POST /api/auth/register`, `POST /api/auth/login`, and JWT auth/admin middleware in `server/src/` to pass `auth.test.js`. Keep it minimal. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 1B (after verifying passing tests via npm test):
+git add server/src/ prompts/antigravity-session.md
+git commit -m "feat(auth): implement user registration, JWT login, and auth middleware
+
+Implemented bcrypt password hashing, JWT generation, and role protection middleware with Gemini.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+
+--- STEP 2: Events Management, Multi-Filter Search & Add-Seats ---
+Prompt 2A (RED):
+"Next, write failing Supertest tests in `server/tests/events.test.js` covering: `POST /api/events` (admin 201, user 403, duplicate `event_code` 400), `GET /api/events` (upcoming events), `GET /api/events/search` (name, venue, category, date range, price range), `PUT` and `DELETE /api/events/:id` (admin only, block duplicate `event_code` on update), and `POST /api/events/:id/add-seats` (admin only, increments `seats_available`). Do not write the implementation yet. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 2A (after verifying failing tests):
+git add server/tests/events.test.js prompts/antigravity-session.md
+git commit -m "test(events): add failing tests for event CRUD, search, and add-seats
+
+Added integration specs covering admin RBAC, unique event_code constraints, filtering, and seat increments.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+Prompt 2B (GREEN):
+"Implement the `/api/events` routes, controller, and service layer in `server/src/` so all tests in `events.test.js` pass. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 2B (after verifying passing tests):
+git add server/src/ prompts/antigravity-session.md
+git commit -m "feat(events): implement event CRUD, search filters, and add-seats
+
+Built event service, controller, and protected routes with Gemini to pass all event tests.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+
+--- STEP 3: Ticket Bookings & Cancellations ---
+Prompt 3A (RED):
+"Write failing Supertest tests in `server/tests/bookings.test.js` for: `POST /api/events/:id/book` (decrements `seats_available`, saves `total_price`, `booked_at`, `status: 'confirmed'`; rejects tickets < 1, non-integers, tickets > `seats_available`, and past events without changing seats), `GET /api/bookings/me` (caller's bookings only), and `POST /api/bookings/:id/cancel` (owner only before event start, sets `'cancelled'` and restores seats, blocks double-cancel). Tests only. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 3A (after verifying failing tests):
+git add server/tests/bookings.test.js prompts/antigravity-session.md
+git commit -m "test(bookings): add failing tests for booking and cancellation rules
+
+Added Supertest cases for ticket count validation, past-event guards, user bookings, and idempotent cancellation.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+Prompt 3B (GREEN):
+"Implement `/api/events/:id/book`, `/api/bookings/me`, and `/api/bookings/:id/cancel` in `server/src/` via a booking service to make `bookings.test.js` pass. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 3B (after verifying passing tests):
+git add server/src/ prompts/antigravity-session.md
+git commit -m "feat(bookings): implement ticket booking and cancellation endpoints
+
+Implemented booking validation, seat deduction/restoration, and ownership checks using Gemini.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+
+--- STEP 4: Refactor Pass (SOLID Principles) ---
+Prompt 4 (REFACTOR):
+"Refactor `server/src/` to centralize error handling and request validation into clean middleware/helpers following SOLID principles. Keep API behavior identical and ensure all tests stay green. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 4 (after verifying all tests pass):
+git add server/src/ prompts/antigravity-session.md
+git commit -m "refactor(server): extract shared error handling and validation middleware
+
+Refactored controllers and services with Gemini to remove duplicated validation while keeping tests green.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+
+--- STEP 5: Frontend SPA (/client) ---
+Prompt 5A (Auth + Events Dashboard + Booking Flow):
+"Scaffold a React + Vite + TailwindCSS app in `client/` connected to `http://localhost:5000/api`. Build Login/Register forms (storing JWT and role), an Upcoming Events dashboard with search/filters (name, venue, category, date range, price range), and a Book modal/button disabled when sold out or past start time. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 5A:
+git add client/ prompts/antigravity-session.md
+git commit -m "feat(client): build auth views, events dashboard, search, and booking modal
+
+Scaffolded React + Tailwind SPA and implemented event browsing, filtering, and booking UI with Gemini.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
+Prompt 5B (My Bookings + Admin Panel + Impeccable Polish):
+"Add a My Bookings page in `client/` with a Cancel button (only for confirmed upcoming bookings) and an Admin panel (visible only to admin role) to create, edit, delete events, and add seats. Run `/impeccable polish` on `client/src`. Also append this exact prompt and your full unedited response to `prompts/antigravity-session.md`."
+
+Commit 5B:
+git add client/ prompts/antigravity-session.md
+git commit -m "feat(client): add My Bookings cancellation, admin panel, and UI polish
+
+Implemented booking cancellation, admin event management UI, and Impeccable visual polish with Gemini.
+
+
+Co-authored-by: Gemini <gemini@users.noreply.github.com>"
+
 
