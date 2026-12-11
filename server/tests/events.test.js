@@ -6,6 +6,18 @@ const connectDB = require('../src/config/db');
 const User = require('../src/models/User');
 const Event = require('../src/models/Event');
 
+// Top-level helper - accessible to all describe blocks
+const sampleEvent = (overrides = {}) => ({
+  event_code: 'EVT001',
+  name: 'Jazz Night',
+  venue: 'Blue Note',
+  category: 'Music',
+  date_time: new Date(Date.now() + 86400000).toISOString(),
+  ticket_price: 50,
+  seats_available: 100,
+  ...overrides,
+});
+
 describe('Events API', () => {
   let adminToken;
   let userToken;
@@ -24,6 +36,7 @@ describe('Events API', () => {
       email: 'admin@example.com',
       password: 'password123',
       role: 'admin',
+      adminCode: process.env.ADMIN_SECRET,
     });
     const adminLogin = await request(app).post('/api/auth/login').send({
       email: 'admin@example.com',
@@ -45,17 +58,6 @@ describe('Events API', () => {
 
   afterAll(async () => {
     await mongoose.connection.close();
-  });
-
-  const sampleEvent = (overrides = {}) => ({
-    event_code: 'EVT001',
-    name: 'Jazz Night',
-    venue: 'Blue Note',
-    category: 'Music',
-    date_time: new Date(Date.now() + 86400000).toISOString(),
-    ticket_price: 50,
-    seats_available: 100,
-    ...overrides,
   });
 
   describe('POST /api/events', () => {
@@ -95,7 +97,9 @@ describe('Events API', () => {
       await Event.create(sampleEvent({ event_code: 'UPCOMING', date_time: new Date(Date.now() + 86400000) }));
       await Event.create(sampleEvent({ event_code: 'PAST', date_time: new Date(Date.now() - 86400000) }));
 
-      const res = await request(app).get('/api/events');
+      const res = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body)).toBe(true);
@@ -127,28 +131,36 @@ describe('Events API', () => {
     });
 
     it('filters by name, venue, category, date range, and price range', async () => {
-      const byName = await request(app).get('/api/events/search?name=Rock');
+      const byName = await request(app)
+        .get('/api/events/search?name=Rock')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byName.status).toBe(200);
       expect(byName.body).toHaveLength(1);
       expect(byName.body[0].event_code).toBe('E1');
 
-      const byVenue = await request(app).get('/api/events/search?venue=Hall');
+      const byVenue = await request(app)
+        .get('/api/events/search?venue=Hall')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byVenue.status).toBe(200);
       expect(byVenue.body).toHaveLength(1);
       expect(byVenue.body[0].event_code).toBe('E2');
 
-      const byCategory = await request(app).get('/api/events/search?category=Music');
+      const byCategory = await request(app)
+        .get('/api/events/search?category=Music')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byCategory.status).toBe(200);
       expect(byCategory.body).toHaveLength(1);
 
-      const byDate = await request(app).get(
-        '/api/events/search?startDate=2027-06-01&endDate=2027-06-30'
-      );
+      const byDate = await request(app)
+        .get('/api/events/search?startDate=2027-06-01&endDate=2027-06-30')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byDate.status).toBe(200);
       expect(byDate.body).toHaveLength(1);
       expect(byDate.body[0].event_code).toBe('E2');
 
-      const byPrice = await request(app).get('/api/events/search?minPrice=30&maxPrice=60');
+      const byPrice = await request(app)
+        .get('/api/events/search?minPrice=30&maxPrice=60')
+        .set('Authorization', `Bearer ${userToken}`);
       expect(byPrice.status).toBe(200);
       expect(byPrice.body).toHaveLength(1);
       expect(byPrice.body[0].event_code).toBe('E1');
@@ -217,8 +229,6 @@ describe('Events API', () => {
       expect(adminRes.body.seats_available).toBe(15);
     });
   });
-});
-
 
   describe('GET /api/events - additional auth and filtering', () => {
     it('returns 401 without a token', async () => {
@@ -458,3 +468,47 @@ describe('Events API', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('GET /api/events/search - auth and filtering', () => {
+    it('returns 401 without a token', async () => {
+      const res = await request(app)
+        .get('/api/events/search?name=Concert')
+        .set('Authorization', '');
+
+      expect(res.status).toBe(401);
+    });
+
+    it('excludes past events by default', async () => {
+      await Event.create(sampleEvent({
+        event_code: 'FUTURE_SEARCH',
+        name: 'Future Concert',
+        date_time: new Date(Date.now() + 86400000),
+      }));
+      await Event.create(sampleEvent({
+        event_code: 'PAST_SEARCH',
+        name: 'Past Concert',
+        date_time: new Date(Date.now() - 86400000),
+      }));
+
+      const res = await request(app)
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.map((e) => e.event_code)).toContain('FUTURE_SEARCH');
+      expect(res.body.map((e) => e.event_code)).not.toContain('PAST_SEARCH');
+    });
+  });
+
+  describe('GET /api/events/:id - auth', () => {
+    it('returns 401 without a token', async () => {
+      const ev = await Event.create(sampleEvent({ event_code: 'NO_TOKEN_TEST' }));
+
+      const res = await request(app)
+        .get(`/api/events/${ev._id}`)
+        .set('Authorization', '');
+
+      expect(res.status).toBe(401);
+    });
+  });
+});

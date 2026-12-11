@@ -47,6 +47,7 @@ describe('Auth API', () => {
           email: 'admin@example.com',
           password: 'password123',
           role: 'admin',
+          adminCode: process.env.ADMIN_SECRET,
         });
 
       expect(res.status).toBe(201);
