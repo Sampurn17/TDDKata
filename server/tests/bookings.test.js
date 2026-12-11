@@ -159,5 +159,117 @@ describe('Bookings API', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(doubleRes.status).toBe(400);
     });
+
+    it('returns 400 when cancelling after event start', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${futureEvent._id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      const bookingId = bookRes.body._id;
+
+      // Move event date to past
+      futureEvent.date_time = new Date(Date.now() - 3600000);
+      await futureEvent.save();
+
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(cancelRes.status).toBe(400);
+    });
+
+    it('returns 400 when cancelling with malformed booking id', async () => {
+      const res = await request(app)
+        .post('/api/bookings/not-a-valid-id/cancel')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(400);
+    });
+
+    it('does not crash when cancelling booking for deleted event, restores no seats', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${futureEvent._id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      const bookingId = bookRes.body._id;
+
+      // Delete the event
+      await Event.findByIdAndDelete(futureEvent._id);
+
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+      // Should not crash; booking status should still update to cancelled
+      expect(cancelRes.status).toBe(200);
+      expect(cancelRes.body.status).toBe('cancelled');
+    });
+
+    it('handles two concurrent cancels: only first succeeds, seats restored once', async () => {
+      const bookRes = await request(app)
+        .post(`/api/events/${futureEvent._id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 3 });
+      const bookingId = bookRes.body._id;
+
+      const eventBefore = await Event.findById(futureEvent._id);
+      expect(eventBefore.seats_available).toBe(7); // 10 - 3
+
+      // Fire two cancels simultaneously
+      const [cancel1, cancel2] = await Promise.all([
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${userToken}`),
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${userToken}`),
+      ]);
+
+      // Exactly one should succeed (200), one should fail (400)
+      const statuses = [cancel1.status, cancel2.status].sort();
+      expect(statuses).toEqual([200, 400]);
+
+      // Seats should be restored exactly once
+      const eventAfter = await Event.findById(futureEvent._id);
+      expect(eventAfter.seats_available).toBe(10);
+    });
+  });
+
+  describe('GET /api/bookings', () => {
+    it('returns 403 for non-admin users', async () => {
+      const res = await request(app)
+        .get('/api/bookings')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(403);
+    });
+
+    it('returns all bookings for admin users', async () => {
+      // Create admin user
+      const adminRes = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Admin User',
+          email: 'admin@example.com',
+          password: 'password123',
+          role: 'admin',
+          adminCode: process.env.ADMIN_SECRET,
+        });
+      const adminToken = adminRes.body.token;
+
+      // Create some bookings
+      await request(app)
+        .post(`/api/events/${futureEvent._id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+
+      await request(app)
+        .post(`/api/events/${futureEvent._id}/book`)
+        .set('Authorization', `Bearer ${otherToken}`)
+        .send({ tickets: 1 });
+
+      const res = await request(app)
+        .get('/api/bookings')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+    });
   });
 });

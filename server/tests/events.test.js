@@ -218,3 +218,243 @@ describe('Events API', () => {
     });
   });
 });
+
+
+  describe('GET /api/events - additional auth and filtering', () => {
+    it('returns 401 without a token', async () => {
+      const res = await request(app).get('/api/events').set('Authorization', '');
+      expect(res.status).toBe(401);
+    });
+
+    it('excludes past events by default', async () => {
+      await Event.create(sampleEvent({
+        event_code: 'FUTURE',
+        date_time: new Date(Date.now() + 86400000),
+      }));
+      await Event.create(sampleEvent({
+        event_code: 'PAST',
+        date_time: new Date(Date.now() - 86400000),
+      }));
+
+      const res = await request(app)
+        .get('/api/events')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.map((e) => e.event_code)).toContain('FUTURE');
+      expect(res.body.map((e) => e.event_code)).not.toContain('PAST');
+    });
+  });
+
+  describe('GET /api/events/:id', () => {
+    it('returns a single event by id', async () => {
+      const ev = await Event.create(sampleEvent({ event_code: 'SINGLE' }));
+
+      const res = await request(app)
+        .get(`/api/events/${ev._id}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body._id).toBe(ev._id.toString());
+      expect(res.body.event_code).toBe('SINGLE');
+    });
+
+    it('returns 404 for unknown event id', async () => {
+      const fakeId = new mongoose.Types.ObjectId();
+      const res = await request(app)
+        .get(`/api/events/${fakeId}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(404);
+    });
+
+    it('returns 400 for malformed event id', async () => {
+      const res = await request(app)
+        .get('/api/events/not-a-valid-id')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('GET /api/events/search - with invalid regex', () => {
+    it('returns 200 not 500 for invalid regex like "("', async () => {
+      const res = await request(app)
+        .get('/api/events/search?name=(')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
+    });
+  });
+
+  describe('GET /api/events/search - sorting', () => {
+    beforeEach(async () => {
+      await Event.create([
+        sampleEvent({
+          event_code: 'E1',
+          name: 'Concert A',
+          date_time: new Date('2027-05-01T18:00:00Z'),
+          ticket_price: 50,
+        }),
+        sampleEvent({
+          event_code: 'E2',
+          name: 'Concert B',
+          date_time: new Date('2027-05-02T18:00:00Z'),
+          ticket_price: 30,
+        }),
+        sampleEvent({
+          event_code: 'E3',
+          name: 'Concert C',
+          date_time: new Date('2027-05-03T18:00:00Z'),
+          ticket_price: 70,
+        }),
+      ]);
+    });
+
+    it('supports sort=upcoming (default)', async () => {
+      const res = await request(app)
+        .get('/api/events/search?sort=upcoming')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      const codes = res.body.map((e) => e.event_code);
+      expect(codes).toEqual(['E1', 'E2', 'E3']);
+    });
+
+    it('supports sort=price_asc', async () => {
+      const res = await request(app)
+        .get('/api/events/search?sort=price_asc')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      const prices = res.body.map((e) => e.ticket_price);
+      expect(prices).toEqual([30, 50, 70]);
+    });
+
+    it('supports sort=price_desc', async () => {
+      const res = await request(app)
+        .get('/api/events/search?sort=price_desc')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(res.status).toBe(200);
+      const prices = res.body.map((e) => e.ticket_price);
+      expect(prices).toEqual([70, 50, 30]);
+    });
+  });
+
+  describe('POST /api/events - optional fields and validation', () => {
+    it('accepts optional image and description fields', async () => {
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(sampleEvent({
+          image: 'https://example.com/image.jpg',
+          description: 'A wonderful event',
+        }));
+
+      expect(res.status).toBe(201);
+      expect(res.body.image).toBe('https://example.com/image.jpg');
+      expect(res.body.description).toBe('A wonderful event');
+    });
+
+    it('rejects negative price', async () => {
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(sampleEvent({ ticket_price: -10 }));
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects negative seats_available', async () => {
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(sampleEvent({ seats_available: -5 }));
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects non-integer seats_available', async () => {
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(sampleEvent({ seats_available: 10.5 }));
+
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('PUT /api/events/:id - validation', () => {
+    it('rejects negative price on update', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .put(`/api/events/${ev._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ticket_price: -20 });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects negative seats on update', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .put(`/api/events/${ev._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats_available: -1 });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects non-integer seats on update', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .put(`/api/events/${ev._id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats_available: 5.75 });
+
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('POST /api/events/:id/add-seats - validation', () => {
+    it('rejects 0 seats', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .post(`/api/events/${ev._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 0 });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects negative seats', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .post(`/api/events/${ev._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: -5 });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects non-integer seats', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .post(`/api/events/${ev._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 2.5 });
+
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects non-numeric seats', async () => {
+      const ev = await Event.create(sampleEvent());
+
+      const res = await request(app)
+        .post(`/api/events/${ev._id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 'ten' });
+
+      expect(res.status).toBe(400);
+    });
+  });
