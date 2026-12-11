@@ -18,12 +18,12 @@ export function EventDetailsPage({ token }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    apiRequest('/events')
-      .then((list) => {
-        const found = list.find((e) => e._id === id);
-        setEvent(found || null);
+    apiRequest(`/events/${id}`)
+      .then(setEvent)
+      .catch((err) => {
+        setError(err.message);
+        setEvent(null);
       })
-      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
 

@@ -7,6 +7,8 @@ import { Dialog } from '../components/ui/Dialog';
 import { Input } from '../components/ui/Input';
 import { Toast } from '../components/ui/Toast';
 
+const CATEGORIES = ['Music', 'Conference', 'Workshop', 'Sports', 'Theatre'];
+
 const emptyForm = {
   event_code: '',
   name: '',
@@ -51,12 +53,15 @@ export function AdminEventsPage() {
 
   const openEdit = (ev) => {
     setEditingId(ev._id);
+    const local = new Date(ev.date_time);
+    const offset = local.getTimezoneOffset() * 60000;
+    const localISOTime = new Date(local.getTime() - offset).toISOString().slice(0, 16);
     setForm({
       event_code: ev.event_code,
       name: ev.name,
       venue: ev.venue,
       category: ev.category,
-      date_time: new Date(ev.date_time).toISOString().slice(0, 16),
+      date_time: localISOTime,
       ticket_price: ev.ticket_price,
       seats_available: ev.seats_available,
       image: ev.image || '',
@@ -72,6 +77,7 @@ export function AdminEventsPage() {
     try {
       const payload = {
         ...form,
+        date_time: new Date(form.date_time).toISOString(),
         ticket_price: Number(form.ticket_price),
         seats_available: Number(form.seats_available),
       };
@@ -198,7 +204,17 @@ export function AdminEventsPage() {
         <form onSubmit={handleSave} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <Input placeholder="Event Code" required value={form.event_code} onChange={(e) => setForm({ ...form, event_code: e.target.value })} />
-            <Input placeholder="Category" required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+            <select
+              required
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className="rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-[#0F172A] dark:text-white transition-colors"
+            >
+              <option value="">Select category</option>
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
           </div>
           <Input placeholder="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Input placeholder="Venue" required value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} />

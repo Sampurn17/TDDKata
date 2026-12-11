@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../api';
 import { TicketStub } from '../components/TicketStub';
 import { Button } from '../components/ui/Button';
@@ -11,18 +11,19 @@ import { Toast } from '../components/ui/Toast';
 const CATEGORIES = ['All', 'Music', 'Conference', 'Workshop', 'Sports', 'Theatre'];
 
 export function EventsPage({ token }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [events, setEvents] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
-    name: '',
-    venue: '',
-    category: 'All',
-    startDate: '',
-    endDate: '',
-    minPrice: '',
-    maxPrice: '',
-    sort: 'upcoming',
+    name: searchParams.get('name') || '',
+    venue: searchParams.get('venue') || '',
+    category: searchParams.get('category') || 'All',
+    startDate: searchParams.get('startDate') || '',
+    endDate: searchParams.get('endDate') || '',
+    minPrice: searchParams.get('minPrice') || '',
+    maxPrice: searchParams.get('maxPrice') || '',
+    sort: searchParams.get('sort') || 'upcoming',
   });
   const [toast, setToast] = useState('');
 
@@ -32,9 +33,16 @@ export function EventsPage({ token }) {
       const params = new URLSearchParams();
       Object.entries(activeFilters).forEach(([k, v]) => {
         if (v !== '' && !(k === 'category' && v === 'All')) {
-          params.set(k, v);
+          if (k === 'endDate' && v) {
+            const endOfDay = new Date(v);
+            endOfDay.setHours(23, 59, 59, 999);
+            params.set(k, endOfDay.toISOString());
+          } else {
+            params.set(k, v);
+          }
         }
       });
+      setSearchParams(params);
       const query = params.toString();
       const data = await apiRequest(query ? `/events/search?${query}` : '/events');
       setEvents(data);
@@ -46,13 +54,33 @@ export function EventsPage({ token }) {
   };
 
   useEffect(() => {
-    fetchEvents();
+    const timer = setTimeout(() => {
+      fetchEvents(filters);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters]);
+
+  useEffect(() => {
     if (token) {
       apiRequest('/auth/me')
         .then((u) => setWishlist(u.wishlist || []))
         .catch(() => {});
     }
   }, [token]);
+
+  const clearFilters = () => {
+    const cleared = {
+      name: '',
+      venue: '',
+      category: 'All',
+      startDate: '',
+      endDate: '',
+      minPrice: '',
+      maxPrice: '',
+      sort: 'upcoming',
+    };
+    setFilters(cleared);
+  };
 
   const handleToggleWishlist = async (eventId) => {
     if (!token) {
@@ -83,7 +111,6 @@ export function EventsPage({ token }) {
                 onClick={() => {
                   const next = { ...filters, category: cat };
                   setFilters(next);
-                  fetchEvents(next);
                 }}
                 className={`relative px-4 py-2 rounded-[6px] text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
@@ -137,19 +164,15 @@ export function EventsPage({ token }) {
           />
           <select
             value={filters.sort}
-            onChange={(e) => {
-              const next = { ...filters, sort: e.target.value };
-              setFilters(next);
-              fetchEvents(next);
-            }}
+            onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
             className="w-full rounded-[8px] bg-white dark:bg-[#262B40] border border-[#5379AE]/10 dark:border-[#5379AE]/20 px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#0474C4] transition-colors"
           >
             <option value="upcoming">Upcoming</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
           </select>
-          <Button type="button" variant="primary" onClick={() => fetchEvents(filters)}>
-            Apply filters
+          <Button type="button" variant="secondary" onClick={clearFilters}>
+            Clear filters
           </Button>
         </div>
       </Card>

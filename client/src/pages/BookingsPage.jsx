@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api';
-import { TicketStub } from '../components/TicketStub';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -90,30 +89,38 @@ export function BookingsPage() {
             const isUpcoming = b.event && new Date(b.event.date_time) > new Date();
             const canCancel = b.status === 'confirmed' && isUpcoming;
             return (
-              <TicketStub
-                key={b._id}
-                code={b.event?.event_code || 'BOOKING'}
-                category={`${b.tickets} ticket(s)`}
-                title={b.event?.name || 'Event'}
-                subtitle={b.event?.venue}
-                meta={b.event ? new Date(b.event.date_time).toLocaleString() : ''}
-                image={b.event?.image}
-                price={`$${b.total_price}`}
-                seatsAvailable={b.event?.seats_available}
-                maxSeats={Math.max(b.event?.seats_available || 0, 100)}
-                action={
-                  <div className="flex items-center gap-2">
-                    <Badge variant={b.status === 'confirmed' ? 'success' : 'muted'}>
-                      {b.status}
-                    </Badge>
-                    {canCancel && (
-                      <Button variant="danger" onClick={() => setCancelTarget(b)}>
-                        Cancel
-                      </Button>
-                    )}
+              <Card key={b._id} className="space-y-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="font-medium text-[#0F172A] dark:text-white">
+                      {b.event?.name || '[Event deleted]'}
+                    </p>
+                    {b.event && <p className="text-xs text-slate-500 dark:text-slate-400">{b.event.venue}</p>}
                   </div>
-                }
-              />
+                  <Badge variant={b.status === 'confirmed' ? 'success' : 'muted'}>
+                    {b.status}
+                  </Badge>
+                </div>
+                <div className="text-sm text-slate-600 dark:text-slate-300 space-y-1">
+                  <p>Booking ID: <span className="font-mono text-xs">{b._id}</span></p>
+                  <p>Tickets: {b.tickets}</p>
+                  <p>Total price: <span className="font-medium text-[#F97316]">${b.total_price}</span></p>
+                  <p>Booked: {new Date(b.booked_at).toLocaleDateString()}</p>
+                  {b.event && <p>Event date: {new Date(b.event.date_time).toLocaleString()}</p>}
+                </div>
+                <div className="flex gap-2 pt-2">
+                  {b.event && (
+                    <Link to={`/events/${b.event._id}`}>
+                      <Button variant="secondary">View event</Button>
+                    </Link>
+                  )}
+                  {canCancel && (
+                    <Button variant="danger" onClick={() => setCancelTarget(b)}>
+                      Cancel
+                    </Button>
+                  )}
+                </div>
+              </Card>
             );
           })}
         </div>

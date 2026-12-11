@@ -12,7 +12,7 @@ export function AdminPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([apiRequest('/events'), apiRequest('/bookings/me').catch(() => [])])
+    Promise.all([apiRequest('/events'), apiRequest('/bookings')])
       .then(([evList, bkList]) => {
         setEvents(evList);
         setBookings(bkList);
@@ -24,7 +24,9 @@ export function AdminPage() {
   const totalEvents = events.length;
   const totalBookings = bookings.length;
   const availableSeats = events.reduce((sum, e) => sum + (e.seats_available || 0), 0);
-  const upcomingEvents = events.filter((e) => new Date(e.date_time) > new Date()).length;
+  const confirmedTickets = bookings
+    .filter((b) => b.status === 'confirmed')
+    .reduce((sum, b) => sum + (b.tickets || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -63,8 +65,8 @@ export function AdminPage() {
             <p className="text-2xl font-medium text-[#4F46E5] mt-2">{availableSeats}</p>
           </Card>
           <Card>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Upcoming events</p>
-            <p className="text-2xl font-medium text-[#F97316] mt-2">{upcomingEvents}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Confirmed tickets sold</p>
+            <p className="text-2xl font-medium text-[#F97316] mt-2">{confirmedTickets}</p>
           </Card>
         </div>
       )}

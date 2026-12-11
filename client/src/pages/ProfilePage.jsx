@@ -17,8 +17,10 @@ export function ProfilePage() {
         setUser(u);
         const ids = u.wishlist || [];
         if (ids.length > 0) {
-          const events = await apiRequest('/events').catch(() => []);
-          setSavedEvents(events.filter((ev) => ids.includes(ev._id)));
+          const events = await Promise.all(
+            ids.map((id) => apiRequest(`/events/${id}`).catch(() => null))
+          );
+          setSavedEvents(events.filter(Boolean));
         }
       })
       .catch((err) => setError(err.message));

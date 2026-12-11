@@ -15,7 +15,6 @@ export function Sidebar({ dark, onToggleDark }) {
   const { token, role } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 px-3 py-2 rounded-[8px] text-sm font-medium transition-colors duration-150 ${
@@ -59,25 +58,6 @@ export function Sidebar({ dark, onToggleDark }) {
             </>
           )}
         </nav>
-
-        <div className="relative px-1">
-          <button
-            type="button"
-            onClick={() => setNotifOpen(!notifOpen)}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-sm font-medium text-slate-600 dark:text-[#A8C4EC] hover:bg-[#EBFDD4] dark:hover:bg-[#2C444C] transition-colors duration-150"
-          >
-            <span className="flex items-center gap-3">
-              <Icon d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
-              <span>Notifications</span>
-            </span>
-            <Badge>1</Badge>
-          </button>
-          {notifOpen && (
-            <div className="mt-2 rounded-[8px] bg-[#EBFDD4] dark:bg-[#2C444C] border border-[#5379AE]/10 dark:border-[#5379AE]/20 p-3 text-xs text-slate-600 dark:text-[#A8C4EC]">
-              Real-time seat availability is active for all upcoming events.
-            </div>
-          )}
-        </div>
       </div>
 
       {!token && (
