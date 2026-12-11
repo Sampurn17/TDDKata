@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Moon, Sun, Ticket } from 'lucide-react';
 import { apiRequest } from '../api';
+import { useAuth } from '../contexts/AuthContext';
 import { TicketStub } from '../components/TicketStub';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -9,14 +10,17 @@ import { Card } from '../components/ui/Card';
 const DEFAULT_HERO_IMG =
   'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=900&q=80';
 
-export function HomePage({ token, dark, onToggleDark }) {
+export function HomePage() {
+  const { token, dark, onToggleDark } = useAuth();
   const [events, setEvents] = useState([]);
 
   useEffect(() => {
-    apiRequest('/events')
-      .then(setEvents)
-      .catch(() => {});
-  }, []);
+    if (token) {
+      apiRequest('/events')
+        .then(setEvents)
+        .catch(() => {});
+    }
+  }, [token]);
 
   const featured = events[0];
 

@@ -10,6 +10,13 @@ export async function apiRequest(path, options = {}) {
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
+  
+  if (res.status === 401) {
+    localStorage.removeItem('token');
+    window.location.href = '/login';
+    throw new Error('Session expired');
+  }
+  
   if (!res.ok) {
     throw new Error(data.message || 'Request failed');
   }

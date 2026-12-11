@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, Moon, Sun, Ticket } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
 
@@ -10,7 +11,8 @@ const Icon = ({ d }) => (
   </svg>
 );
 
-export function Sidebar({ token, role, dark, onToggleDark, onLogout }) {
+export function Sidebar({ dark, onToggleDark }) {
+  const { token, role } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);

@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, LogOut, Ticket } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { Badge } from './ui/Badge';
 import { apiRequest } from '../api';
 
-export function UserProfileDropdown({ role, onLogout }) {
+export function UserProfileDropdown() {
+  const { role, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const dropdownRef = useRef(null);
@@ -25,6 +27,15 @@ export function UserProfileDropdown({ role, onLogout }) {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const justLoggedOut = useRef(false);
+
+  const handleLogout = () => {
+    justLoggedOut.current = true;
+    logout();
+    setOpen(false);
+    navigate('/', { replace: true });
+  };
 
   const wishlistCount = user?.wishlist?.length || 0;
 
@@ -84,11 +95,7 @@ export function UserProfileDropdown({ role, onLogout }) {
             </Link>
             <button
               type="button"
-              onClick={() => {
-                onLogout();
-                setOpen(false);
-                navigate('/');
-              }}
+              onClick={handleLogout}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-[8px] text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
             >
               <LogOut size={16} />
