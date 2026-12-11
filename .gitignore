@@ -4,3 +4,5 @@ dist/
 *.sqlite
 *.db
 coverage/
+test-output.txt
+coverage.txt

@@ -3,10 +3,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { NotAuthorizedPage } from '../pages/NotAuthorizedPage';
 
 export function ProtectedRoute({ children, adminOnly = false }) {
-  const { token, role } = useAuth();
+  const { token, role, justLoggedOutRef } = useAuth();
   const location = useLocation();
 
   if (!token) {
+    if (justLoggedOutRef.current) {
+      return <Navigate to="/" replace />;
+    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

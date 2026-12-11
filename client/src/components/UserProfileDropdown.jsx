@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { User, LogOut, Ticket } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Badge } from './ui/Badge';
@@ -10,7 +10,6 @@ export function UserProfileDropdown() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(null);
   const dropdownRef = useRef(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     apiRequest('/auth/me')
@@ -28,13 +27,9 @@ export function UserProfileDropdown() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const justLoggedOut = useRef(false);
-
   const handleLogout = () => {
-    justLoggedOut.current = true;
-    logout();
     setOpen(false);
-    navigate('/', { replace: true });
+    logout();
   };
 
   const wishlistCount = user?.wishlist?.length || 0;

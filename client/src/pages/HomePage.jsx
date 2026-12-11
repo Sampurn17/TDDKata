@@ -105,15 +105,70 @@ export function HomePage() {
         )}
 
         {token && (
-          <section className="text-center space-y-4">
-            <h1 className={`text-3xl font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
-              Welcome back!
-            </h1>
-            <Link to="/events">
-              <Button variant="primary" className="h-[46px] px-6">
-                Explore events
-              </Button>
-            </Link>
+          <section className="space-y-8">
+            <div className="text-center space-y-3">
+              <h1 className={`text-3xl md:text-4xl font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
+                Find your next experience
+              </h1>
+              <p className={`text-base max-w-2xl mx-auto ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                You're signed in and ready to book. Browse upcoming events, manage your bookings, or explore new categories.
+              </p>
+            </div>
+            
+            <div className="grid md:grid-cols-3 gap-4 max-w-4xl mx-auto">
+              <Link to="/events">
+                <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer">
+                  <div className="space-y-2">
+                    <div className="w-12 h-12 mx-auto rounded-full bg-[var(--color-brand-primary)]/10 dark:bg-[var(--color-brand-primary)]/20 flex items-center justify-center">
+                      <Ticket size={24} className="text-[var(--color-brand-primary)]" />
+                    </div>
+                    <h3 className={`text-base font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
+                      Browse Events
+                    </h3>
+                    <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                      Discover concerts, workshops, and conferences
+                    </p>
+                  </div>
+                </Card>
+              </Link>
+
+              <Link to="/bookings">
+                <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer">
+                  <div className="space-y-2">
+                    <div className="w-12 h-12 mx-auto rounded-full bg-[var(--color-brand-accent)]/10 dark:bg-[var(--color-brand-accent)]/20 flex items-center justify-center">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-[var(--color-brand-accent)]">
+                        <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" />
+                      </svg>
+                    </div>
+                    <h3 className={`text-base font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
+                      My Bookings
+                    </h3>
+                    <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                      View and manage your ticket reservations
+                    </p>
+                  </div>
+                </Card>
+              </Link>
+
+              <Link to="/profile">
+                <Card className="text-center hover:shadow-lg transition-shadow cursor-pointer">
+                  <div className="space-y-2">
+                    <div className="w-12 h-12 mx-auto rounded-full bg-slate-500/10 dark:bg-slate-500/20 flex items-center justify-center">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-600 dark:text-slate-300">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </div>
+                    <h3 className={`text-base font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
+                      My Profile
+                    </h3>
+                    <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                      View saved events and account details
+                    </p>
+                  </div>
+                </Card>
+              </Link>
+            </div>
           </section>
         )}
 

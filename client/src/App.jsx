@@ -7,7 +7,6 @@ import { AuthPage } from './pages/AuthPage';
 import { EventsPage } from './pages/EventsPage';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { BookingsPage } from './pages/BookingsPage';
-import { AdminPage } from './pages/AdminPage';
 import { AdminEventsPage } from './pages/AdminEventsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -26,7 +25,7 @@ export default function App() {
             <Route path="/events/:id" element={<ProtectedRoute><EventDetailsPage /></ProtectedRoute>} />
             <Route path="/bookings" element={<ProtectedRoute><BookingsPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute adminOnly><AdminPage /></ProtectedRoute>} />
+            <Route path="/admin" element={<Navigate to="/admin/events" replace />} />
             <Route path="/admin/events" element={<ProtectedRoute adminOnly><AdminEventsPage /></ProtectedRoute>} />
           </Route>
 

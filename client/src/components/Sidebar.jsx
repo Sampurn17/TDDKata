@@ -43,16 +43,10 @@ export function Sidebar({ dark, mobileOpen, onMobileClose }) {
             </NavLink>
           )}
           {token && role === 'admin' && (
-            <>
-              <NavLink to="/admin" end className={linkClass} onClick={onMobileClose}>
-                <Icon d="M12 20V10M18 20V4M6 20v-4" />
-                <span>Admin Dashboard</span>
-              </NavLink>
-              <NavLink to="/admin/events" className={linkClass} onClick={onMobileClose}>
-                <Icon d="M4 6h16M4 12h16M4 18h10" />
-                <span>Manage Events</span>
-              </NavLink>
-            </>
+            <NavLink to="/admin/events" className={linkClass} onClick={onMobileClose}>
+              <Icon d="M4 6h16M4 12h16M4 18h10" />
+              <span>Manage Events</span>
+            </NavLink>
           )}
         </nav>
       </div>
