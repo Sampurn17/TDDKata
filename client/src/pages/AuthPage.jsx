@@ -114,7 +114,7 @@ export function AuthPage({ initialMode = 'login' }) {
             role="tab"
             aria-selected={mode === 'login'}
             onClick={() => toggleMode()}
-            className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)] focus:ring-offset-2 rounded ${
+            className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0474C4]/40 rounded ${
               mode === 'login' ? 'text-[var(--color-navy-dark)] dark:text-white' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -125,7 +125,7 @@ export function AuthPage({ initialMode = 'login' }) {
             role="tab"
             aria-selected={mode === 'register'}
             onClick={() => toggleMode()}
-            className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)] focus:ring-offset-2 rounded ${
+            className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0474C4]/40 rounded ${
               mode === 'register' ? 'text-[var(--color-navy-dark)] dark:text-white' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -133,7 +133,7 @@ export function AuthPage({ initialMode = 'login' }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 min-h-[280px]">
           {mode === 'register' && (
             <div className="space-y-1">
               <label htmlFor="name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -220,7 +220,7 @@ export function AuthPage({ initialMode = 'login' }) {
           <button
             type="button"
             onClick={toggleMode}
-            className="font-medium text-[var(--color-brand-primary)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-primary)] rounded"
+            className="font-medium text-[var(--color-brand-primary)] hover:underline outline-none focus-visible:ring-2 focus-visible:ring-[#0474C4]/40 rounded"
           >
             {mode === 'login' ? 'Create an account' : 'Sign in'}
           </button>

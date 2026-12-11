@@ -299,11 +299,13 @@ export function AdminEventsPage() {
           </div>
           <div>
             <label htmlFor="image" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Image URL (optional)
+              Image URL
             </label>
             <Input 
               id="image"
+              type="url"
               placeholder="https://example.com/image.jpg" 
+              required
               value={form.image} 
               onChange={(e) => setForm({ ...form, image: e.target.value })} 
             />
