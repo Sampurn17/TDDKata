@@ -1,4 +1,4 @@
-﻿# CLAUDE.md
+﻿# AGENTS.md
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
@@ -100,6 +100,6 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 
 # Strict TDD & Assessment Rules
-- Stack: Node.js, TypeScript, Express, SQLite (file-based via Prisma or better-sqlite3, NO in-memory DB), Jest + Supertest | Frontend: React, Vite, TailwindCSS.
+- Stack: Node.js, Express, MongoDB (Mongoose), JWT, Jest + Supertest | Frontend: React, Vite, Tailwind.
 - TDD Discipline: NEVER write tests and implementation in the same step. When asked for RED, write ONLY failing tests. When asked for GREEN, write ONLY minimal code to pass existing tests.
 - SOLID: Separate routes, controllers, and service/business logic cleanly.
