@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../api';
+import { useAuth } from '../contexts/AuthContext';
 import { TicketStub } from '../components/TicketStub';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -10,7 +11,8 @@ import { Toast } from '../components/ui/Toast';
 
 const CATEGORIES = ['All', 'Music', 'Conference', 'Workshop', 'Sports', 'Theatre'];
 
-export function EventsPage({ token }) {
+export function EventsPage() {
+  const { token } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [events, setEvents] = useState([]);
   const [wishlist, setWishlist] = useState([]);
