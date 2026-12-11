@@ -16,6 +16,11 @@ const searchEvents = asyncHandler(async (req, res) => {
   res.json(events);
 });
 
+const getEventById = asyncHandler(async (req, res) => {
+  const event = await eventService.getEventById(req.params.id);
+  res.json(event);
+});
+
 const updateEvent = asyncHandler(async (req, res) => {
   const event = await eventService.updateEvent(req.params.id, req.body);
   res.json(event);
@@ -35,6 +40,7 @@ module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent,
   addSeats,

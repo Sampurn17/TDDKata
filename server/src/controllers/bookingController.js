@@ -10,6 +10,11 @@ const bookEvent = asyncHandler(async (req, res) => {
   res.status(201).json(booking);
 });
 
+const getAllBookings = asyncHandler(async (req, res) => {
+  const bookings = await bookingService.getAllBookings();
+  res.json(bookings);
+});
+
 const getMyBookings = asyncHandler(async (req, res) => {
   const bookings = await bookingService.getUserBookings(req.user.id);
   res.json(bookings);
@@ -20,4 +25,4 @@ const cancelBooking = asyncHandler(async (req, res) => {
   res.json(booking);
 });
 
-module.exports = { bookEvent, getMyBookings, cancelBooking };
+module.exports = { bookEvent, getAllBookings, getMyBookings, cancelBooking };

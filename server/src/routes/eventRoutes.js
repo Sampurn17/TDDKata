@@ -4,6 +4,7 @@ const {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent,
   addSeats,
@@ -12,8 +13,9 @@ const { bookEvent } = require('../controllers/bookingController');
 
 const router = express.Router();
 
-router.get('/', getUpcomingEvents);
-router.get('/search', searchEvents);
+router.get('/', authenticate, getUpcomingEvents);
+router.get('/search', authenticate, searchEvents);
+router.get('/:id', authenticate, getEventById);
 router.post('/', authenticate, requireAdmin, createEvent);
 router.put('/:id', authenticate, requireAdmin, updateEvent);
 router.delete('/:id', authenticate, requireAdmin, deleteEvent);

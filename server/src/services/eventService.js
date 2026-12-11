@@ -1,7 +1,11 @@
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
+const { validateEventData, validateSeatsInput } = require('../utils/validateEvent');
+
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const createEvent = async (data) => {
+  validateEventData(data);
   const existing = await Event.findOne({ event_code: data.event_code });
   if (existing) {
     throw new AppError('Duplicate event_code', 400);
@@ -14,13 +18,13 @@ const getUpcomingEvents = async () => {
 };
 
 const searchEvents = async ({ name, venue, category, startDate, endDate, minPrice, maxPrice, sort }) => {
-  const filter = {};
-  if (name) filter.name = new RegExp(name, 'i');
-  if (venue) filter.venue = new RegExp(venue, 'i');
+  const filter = { date_time: { $gte: new Date() } };
+  if (name) filter.name = new RegExp(escapeRegExp(name), 'i');
+  if (venue) filter.venue = new RegExp(escapeRegExp(venue), 'i');
   if (category) filter.category = category;
 
   if (startDate || endDate) {
-    filter.date_time = {};
+    if (!filter.date_time) filter.date_time = {};
     if (startDate) filter.date_time.$gte = new Date(startDate);
     if (endDate) filter.date_time.$lte = new Date(endDate);
   }
@@ -40,7 +44,14 @@ const searchEvents = async ({ name, venue, category, startDate, endDate, minPric
   return Event.find(filter).sort(sortMap[sort] || {});
 };
 
+const getEventById = async (id) => {
+  const event = await Event.findById(id);
+  if (!event) throw new AppError('Event not found', 404);
+  return event;
+};
+
 const updateEvent = async (id, data) => {
+  validateEventData(data);
   if (data.event_code) {
     const existing = await Event.findOne({ event_code: data.event_code, _id: { $ne: id } });
     if (existing) {
@@ -59,6 +70,7 @@ const deleteEvent = async (id) => {
 };
 
 const addSeats = async (id, seats) => {
+  validateSeatsInput(seats);
   const event = await Event.findByIdAndUpdate(
     id,
     { $inc: { seats_available: Number(seats) } },
@@ -72,6 +84,7 @@ module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent,
   addSeats,

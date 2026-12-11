@@ -1,7 +1,9 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const connectDB = require('./config/db');
 const Event = require('./models/Event');
+const User = require('./models/User');
 
 const seedEvents = [
   {
@@ -41,10 +43,31 @@ const seedEvents = [
 
 const runSeed = async () => {
   await connectDB();
+
+  // Seed events
   for (const ev of seedEvents) {
     await Event.findOneAndUpdate({ event_code: ev.event_code }, ev, { upsert: true, new: true });
   }
   console.log(`Seeded ${seedEvents.length} events.`);
+
+  // Seed users (documented in .env.example)
+  // Admin: admin@example.com / password123 (use with adminCode from .env.example)
+  const adminHash = await bcrypt.hash('password123', 10);
+  await User.findOneAndUpdate(
+    { email: 'admin@example.com' },
+    { name: 'Admin User', email: 'admin@example.com', password: adminHash, role: 'admin' },
+    { upsert: true, new: true }
+  );
+
+  // User: user@example.com / password123
+  const userHash = await bcrypt.hash('password123', 10);
+  await User.findOneAndUpdate(
+    { email: 'user@example.com' },
+    { name: 'Demo User', email: 'user@example.com', password: userHash, role: 'user' },
+    { upsert: true, new: true }
+  );
+
+  console.log('Seeded 2 users: admin@example.com (admin), user@example.com (user)');
   await mongoose.connection.close();
 };
 

@@ -3,7 +3,9 @@ const asyncHandler = (fn) => (req, res, next) => {
 };
 
 const errorHandler = (err, req, res, next) => {
-  const status = err.status || (err.name === 'ValidationError' ? 400 : 500);
+  let status = err.status || 500;
+  if (err.name === 'CastError') status = 400;
+  if (err.name === 'ValidationError') status = 400;
   res.status(status).json({ message: err.message || 'Internal server error' });
 };
 

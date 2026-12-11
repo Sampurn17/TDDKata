@@ -31,32 +31,47 @@ const bookEvent = async (userId, eventId, tickets) => {
   });
 };
 
+const getAllBookings = async () => {
+  return Booking.find().populate('user').populate('event').sort({ booked_at: -1 });
+};
+
 const getUserBookings = async (userId) => {
   return Booking.find({ user: userId }).populate('event').sort({ booked_at: -1 });
 };
 
 const cancelBooking = async (userId, bookingId) => {
-  const booking = await Booking.findById(bookingId).populate('event');
+  const booking = await Booking.findById(bookingId);
   if (!booking) throw new AppError('Booking not found', 404);
 
   if (booking.user.toString() !== userId) {
     throw new AppError('Forbidden', 403);
   }
-  if (booking.status === 'cancelled') {
-    throw new AppError('Booking already cancelled', 400);
-  }
-  if (booking.event.date_time <= new Date()) {
+
+  // Check event date before cancelling (if event exists)
+  const event = await Event.findById(booking.event);
+  if (event && event.date_time <= new Date()) {
     throw new AppError('Cannot cancel after event start', 400);
   }
 
-  booking.status = 'cancelled';
-  await booking.save();
+  // Atomic cancel: use findOneAndUpdate to prevent concurrent double-cancel
+  const updated = await Booking.findOneAndUpdate(
+    { _id: bookingId, status: 'confirmed' },
+    { status: 'cancelled' },
+    { new: true }
+  );
 
-  await Event.findByIdAndUpdate(booking.event._id, {
-    $inc: { seats_available: booking.tickets },
-  });
+  if (!updated) {
+    throw new AppError('Booking already cancelled', 400);
+  }
 
-  return booking;
+  // Restore seats if event still exists
+  if (event) {
+    await Event.findByIdAndUpdate(booking.event, {
+      $inc: { seats_available: booking.tickets },
+    });
+  }
+
+  return updated;
 };
 
-module.exports = { bookEvent, getUserBookings, cancelBooking };
+module.exports = { bookEvent, getAllBookings, getUserBookings, cancelBooking };
