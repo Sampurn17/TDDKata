@@ -25,11 +25,11 @@ export function HomePage() {
   const featured = events[0];
 
   return (
-    <div className={`min-h-screen flex flex-col ${dark ? 'bg-[#0F172A] text-white' : 'bg-[#F8FAFC] text-[#0F172A]'}`}>
-      <header className={`sticky top-0 z-40 backdrop-blur border-b ${dark ? 'bg-[#0F172A]/90 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
+    <div className={`min-h-screen flex flex-col ${dark ? 'bg-[var(--color-navy-bg)] text-white' : 'bg-[var(--color-cream-bg)] text-[var(--color-navy-dark)]'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur border-b ${dark ? 'bg-[var(--color-navy-bg)]/90 border-slate-800' : 'bg-white/90 border-slate-200'}`}>
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 text-base font-medium">
-            <Ticket size={20} className="text-[#4F46E5]" />
+            <Ticket size={20} className="text-[var(--color-brand-primary)]" />
             <span>TDD Kata: Event ticket booking system</span>
           </Link>
           <div className="flex items-center gap-3">
@@ -63,7 +63,7 @@ export function HomePage() {
         {!token && (
           <section className="grid md:grid-cols-12 gap-10 items-center">
             <div className="md:col-span-7 space-y-6">
-              <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-[#0F172A] dark:text-white leading-tight">
+              <h1 className="text-4xl md:text-5xl font-medium tracking-tight text-[var(--color-navy-dark)] dark:text-white leading-tight">
                 Reserve seats for upcoming live events
               </h1>
               <p className={`text-base max-w-xl leading-relaxed ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -106,7 +106,7 @@ export function HomePage() {
 
         {token && (
           <section className="text-center space-y-4">
-            <h1 className={`text-3xl font-medium ${dark ? 'text-white' : 'text-[#0F172A]'}`}>
+            <h1 className={`text-3xl font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>
               Welcome back!
             </h1>
             <Link to="/events">
@@ -119,26 +119,26 @@ export function HomePage() {
 
         <section id="about" className="space-y-6">
           <div className="max-w-2xl space-y-2">
-            <h2 className={`text-2xl font-medium ${dark ? 'text-white' : 'text-[#0F172A]'}`}>About the platform</h2>
+            <h2 className={`text-2xl font-medium ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>About the platform</h2>
             <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
               Built with strict Test-Driven Development and atomic seat-inventory updates so every reservation and cancellation stays accurate.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             <Card>
-              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[#0F172A]'}`}>Live seat inventory</h3>
+              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>Live seat inventory</h3>
               <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
                 Seat counts update atomically on every booking and cancellation so you never overbook.
               </p>
             </Card>
             <Card>
-              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[#0F172A]'}`}>Multi-criteria search</h3>
+              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>Multi-criteria search</h3>
               <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
                 Filter events by name, venue, category, date window, and ticket price range.
               </p>
             </Card>
             <Card>
-              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[#0F172A]'}`}>Flexible cancellation</h3>
+              <h3 className={`text-base font-medium mb-2 ${dark ? 'text-white' : 'text-[var(--color-navy-dark)]'}`}>Flexible cancellation</h3>
               <p className={`text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
                 Cancel confirmed bookings anytime before the event start time to release seats back.
               </p>
@@ -147,13 +147,13 @@ export function HomePage() {
         </section>
       </main>
 
-      <footer className={`border-t ${dark ? 'bg-[#0F172A] border-slate-800' : 'bg-white border-slate-200'}`}>
+      <footer className={`border-t ${dark ? 'bg-[var(--color-navy-bg)] border-slate-800' : 'bg-white border-slate-200'}`}>
         <div className={`max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
           <span>TDD Kata: Event ticket booking system</span>
           <div className="flex gap-4">
-            <Link to="/events" className={dark ? 'hover:text-white' : 'hover:text-[#0F172A]'}>Events</Link>
-            <Link to="/login" className={dark ? 'hover:text-white' : 'hover:text-[#0F172A]'}>Sign in</Link>
-            <Link to="/register" className={dark ? 'hover:text-white' : 'hover:text-[#0F172A]'}>Register</Link>
+            <Link to="/events" className={dark ? 'hover:text-white' : 'hover:text-[var(--color-navy-dark)]'}>Events</Link>
+            <Link to="/login" className={dark ? 'hover:text-white' : 'hover:text-[var(--color-navy-dark)]'}>Sign in</Link>
+            <Link to="/register" className={dark ? 'hover:text-white' : 'hover:text-[var(--color-navy-dark)]'}>Register</Link>
           </div>
         </div>
       </footer>

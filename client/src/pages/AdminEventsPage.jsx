@@ -181,7 +181,7 @@ export function AdminEventsPage() {
                 <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
                   {new Date(ev.date_time).toLocaleDateString()}
                 </td>
-                <td className="px-4 py-3 font-medium text-[#F97316]">${ev.ticket_price}</td>
+                <td className="px-4 py-3 font-medium text-[var(--color-brand-accent)]">${ev.ticket_price}</td>
                 <td className="px-4 py-3 text-slate-700 dark:text-slate-200">{ev.seats_available}</td>
                 <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                   <Button variant="brand" className="px-2.5 py-1 text-xs" onClick={() => { setSeatsTarget(ev); setSeatsQty(10); }}>
@@ -203,28 +203,122 @@ export function AdminEventsPage() {
       <Dialog open={formOpen} onClose={() => setFormOpen(false)} title={editingId ? 'Edit event' : 'Add event'}>
         <form onSubmit={handleSave} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <Input placeholder="Event Code" required value={form.event_code} onChange={(e) => setForm({ ...form, event_code: e.target.value })} />
-            <select
-              required
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-[#0F172A] dark:text-white transition-colors"
-            >
-              <option value="">Select category</option>
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
+            <div>
+              <label htmlFor="event-code" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Event Code
+              </label>
+              <Input 
+                id="event-code"
+                placeholder="EVT-001"
+                required 
+                value={form.event_code} 
+                onChange={(e) => setForm({ ...form, event_code: e.target.value })} 
+              />
+            </div>
+            <div>
+              <label htmlFor="category" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Category
+              </label>
+              <select
+                id="category"
+                required
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full rounded-[8px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-[var(--color-navy-dark)] dark:text-white transition-colors"
+              >
+                <option value="">Select category</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
           </div>
-          <Input placeholder="Name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input placeholder="Venue" required value={form.venue} onChange={(e) => setForm({ ...form, venue: e.target.value })} />
-          <Input type="datetime-local" required value={form.date_time} onChange={(e) => setForm({ ...form, date_time: e.target.value })} />
+          <div>
+            <label htmlFor="name" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Event Name
+            </label>
+            <Input 
+              id="name"
+              placeholder="Concert Name" 
+              required 
+              value={form.name} 
+              onChange={(e) => setForm({ ...form, name: e.target.value })} 
+            />
+          </div>
+          <div>
+            <label htmlFor="venue" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Venue
+            </label>
+            <Input 
+              id="venue"
+              placeholder="Main Auditorium" 
+              required 
+              value={form.venue} 
+              onChange={(e) => setForm({ ...form, venue: e.target.value })} 
+            />
+          </div>
+          <div>
+            <label htmlFor="date_time" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Date & Time
+            </label>
+            <Input 
+              id="date_time"
+              type="datetime-local" 
+              required 
+              value={form.date_time} 
+              onChange={(e) => setForm({ ...form, date_time: e.target.value })} 
+            />
+          </div>
           <div className="grid grid-cols-2 gap-3">
-            <Input type="number" placeholder="Ticket Price" required value={form.ticket_price} onChange={(e) => setForm({ ...form, ticket_price: e.target.value })} />
-            <Input type="number" placeholder="Seats Available" required value={form.seats_available} onChange={(e) => setForm({ ...form, seats_available: e.target.value })} />
+            <div>
+              <label htmlFor="ticket_price" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Ticket Price ($)
+              </label>
+              <Input 
+                id="ticket_price"
+                type="number" 
+                placeholder="25" 
+                required 
+                value={form.ticket_price} 
+                onChange={(e) => setForm({ ...form, ticket_price: e.target.value })} 
+              />
+            </div>
+            <div>
+              <label htmlFor="seats_available" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                Seats Available
+              </label>
+              <Input 
+                id="seats_available"
+                type="number" 
+                placeholder="100" 
+                required 
+                value={form.seats_available} 
+                onChange={(e) => setForm({ ...form, seats_available: e.target.value })} 
+              />
+            </div>
           </div>
-          <Input placeholder="Image URL (optional)" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
-          <Input placeholder="Description (optional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          <div>
+            <label htmlFor="image" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Image URL (optional)
+            </label>
+            <Input 
+              id="image"
+              placeholder="https://example.com/image.jpg" 
+              value={form.image} 
+              onChange={(e) => setForm({ ...form, image: e.target.value })} 
+            />
+          </div>
+          <div>
+            <label htmlFor="description" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Description (optional)
+            </label>
+            <Input 
+              id="description"
+              placeholder="Event description..." 
+              value={form.description} 
+              onChange={(e) => setForm({ ...form, description: e.target.value })} 
+            />
+          </div>
           {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>Cancel</Button>

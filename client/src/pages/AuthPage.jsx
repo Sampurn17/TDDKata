@@ -76,12 +76,12 @@ export function AuthPage({ initialMode = 'login' }) {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-[#0474C4] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-[var(--color-brand-primary)] transition-colors"
           >
             <ArrowLeft size={15} />
             <span>Back to home</span>
           </Link>
-          <span className="text-xs font-medium text-[#0474C4]">Event Booking</span>
+          <span className="text-xs font-medium text-[var(--color-brand-primary)]">Event Booking</span>
         </div>
 
         <div className="relative grid grid-cols-2 rounded-[10px] bg-slate-200/80 dark:bg-slate-800/80 p-1" role="tablist">
@@ -98,7 +98,7 @@ export function AuthPage({ initialMode = 'login' }) {
               setErrors({});
             }}
             className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 ${
-              mode === 'login' ? 'text-[#0F172A] dark:text-white' : 'text-slate-600 dark:text-slate-400'
+              mode === 'login' ? 'text-[var(--color-navy-dark)] dark:text-white' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             Sign in
@@ -111,7 +111,7 @@ export function AuthPage({ initialMode = 'login' }) {
               setErrors({});
             }}
             className={`relative z-10 py-2 text-sm font-medium transition-colors duration-200 ${
-              mode === 'register' ? 'text-[#0F172A] dark:text-white' : 'text-slate-600 dark:text-slate-400'
+              mode === 'register' ? 'text-[var(--color-navy-dark)] dark:text-white' : 'text-slate-600 dark:text-slate-400'
             }`}
           >
             Register
@@ -167,7 +167,7 @@ export function AuthPage({ initialMode = 'login' }) {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 disabled={loading}
-                className="absolute right-3 top-2 text-xs text-slate-500 hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50"
+                className="absolute right-3 top-2 text-xs text-slate-500 hover:text-[var(--color-navy-dark)] dark:hover:text-white transition-colors disabled:opacity-50"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>

@@ -62,11 +62,11 @@ export function AdminPage() {
           </Card>
           <Card>
             <p className="text-xs text-slate-500 dark:text-slate-400">Available seats</p>
-            <p className="text-2xl font-medium text-[#4F46E5] mt-2">{availableSeats}</p>
+            <p className="text-2xl font-medium text-[var(--color-brand-primary)] mt-2">{availableSeats}</p>
           </Card>
           <Card>
             <p className="text-xs text-slate-500 dark:text-slate-400">Confirmed tickets sold</p>
-            <p className="text-2xl font-medium text-[#F97316] mt-2">{confirmedTickets}</p>
+            <p className="text-2xl font-medium text-[var(--color-brand-accent)] mt-2">{confirmedTickets}</p>
           </Card>
         </div>
       )}

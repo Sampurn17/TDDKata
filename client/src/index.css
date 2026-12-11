@@ -1,15 +1,28 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-brand-primary: #0474C4;
+  --color-brand-accent: #F97316;
+  --color-navy-dark: #0F172A;
+  --color-navy-bg: #262B40;
+  --color-navy-card: #2C444C;
+  --color-navy-border: #5379AE;
+  --color-navy-muted: #A8C4EC;
+  --color-cream-bg: #FDFBD4;
+  --color-cream-card: #EBFDD4;
+  --color-cream-accent: #FDE7D4;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     font-weight: 400;
-    background-color: #FDFBD4;
-    color: #0F172A;
+    background-color: var(--color-cream-bg);
+    color: var(--color-navy-dark);
   }
   .dark body {
-    background-color: #262B40;
+    background-color: var(--color-navy-bg);
     color: #F8FAFC;
   }
   

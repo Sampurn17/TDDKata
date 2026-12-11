@@ -44,30 +44,30 @@ export function UserProfileDropdown() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-3 py-2 rounded-[8px] border border-[#5379AE]/10 dark:border-[#5379AE]/20 bg-white dark:bg-[#2C444C] hover:bg-[#EBFDD4] dark:hover:bg-[#2C444C]/80 transition-all duration-150"
+        className="flex items-center gap-2 px-3 py-2 rounded-[8px] border border-[var(--color-navy-border)]/10 dark:border-[var(--color-navy-border)]/20 bg-white dark:bg-[var(--color-navy-card)] hover:bg-[var(--color-cream-card)] dark:hover:bg-[var(--color-navy-card)]/80 transition-all duration-150"
       >
-        <div className="w-7 h-7 rounded-full bg-[#0474C4]/10 dark:bg-[#0474C4]/20 flex items-center justify-center">
-          <User size={16} className="text-[#0474C4]" />
+        <div className="w-7 h-7 rounded-full bg-[var(--color-brand-primary)]/10 dark:bg-[var(--color-brand-primary)]/20 flex items-center justify-center">
+          <User size={16} className="text-[var(--color-brand-primary)]" />
         </div>
         <div className="hidden sm:flex flex-col items-start text-left">
-          <span className="text-sm font-medium text-[#0F172A] dark:text-white leading-tight">
+          <span className="text-sm font-medium text-[var(--color-navy-dark)] dark:text-white leading-tight">
             {user?.name || 'User'}
           </span>
-          <span className="text-xs text-[#A8C4EC]">{role}</span>
+          <span className="text-xs text-slate-600 dark:text-[var(--color-navy-muted)]">{role}</span>
         </div>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-[14px] bg-white dark:bg-[#2C444C] border border-[#5379AE]/10 dark:border-[#5379AE]/20 shadow-lg p-4 space-y-4 animate-modal-enter z-50">
-          <div className="flex items-start gap-3 pb-3 border-b border-[#5379AE]/10 dark:border-[#5379AE]/20">
-            <div className="w-10 h-10 rounded-full bg-[#0474C4]/10 dark:bg-[#0474C4]/20 flex items-center justify-center shrink-0">
-              <User size={20} className="text-[#0474C4]" />
+        <div className="absolute right-0 top-full mt-2 w-64 rounded-[14px] bg-white dark:bg-[var(--color-navy-card)] border border-[var(--color-navy-border)]/10 dark:border-[var(--color-navy-border)]/20 shadow-lg p-4 space-y-4 animate-modal-enter z-50">
+          <div className="flex items-start gap-3 pb-3 border-b border-[var(--color-navy-border)]/10 dark:border-[var(--color-navy-border)]/20">
+            <div className="w-10 h-10 rounded-full bg-[var(--color-brand-primary)]/10 dark:bg-[var(--color-brand-primary)]/20 flex items-center justify-center shrink-0">
+              <User size={20} className="text-[var(--color-brand-primary)]" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[#0F172A] dark:text-white truncate">
+              <p className="text-sm font-medium text-[var(--color-navy-dark)] dark:text-white truncate">
                 {user?.name || 'User'}
               </p>
-              <p className="text-xs text-[#A8C4EC] truncate">{user?.email || ''}</p>
+              <p className="text-xs text-slate-600 dark:text-[var(--color-navy-muted)] truncate">{user?.email || ''}</p>
               <div className="mt-2">
                 <Badge variant="default">{role}</Badge>
               </div>
@@ -75,12 +75,12 @@ export function UserProfileDropdown() {
           </div>
 
           {wishlistCount > 0 && (
-            <div className="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[#EBFDD4] dark:bg-[#262B40]">
+            <div className="flex items-center justify-between py-2 px-3 rounded-[8px] bg-[var(--color-cream-card)] dark:bg-[var(--color-navy-bg)]">
               <div className="flex items-center gap-2">
-                <Ticket size={14} className="text-[#0474C4]" />
-                <span className="text-xs text-slate-600 dark:text-[#A8C4EC]">Saved events</span>
+                <Ticket size={14} className="text-[var(--color-brand-primary)]" />
+                <span className="text-xs text-slate-700 dark:text-[var(--color-navy-muted)]">Saved events</span>
               </div>
-              <span className="text-sm font-medium text-[#0474C4]">{wishlistCount}</span>
+              <span className="text-sm font-medium text-[var(--color-brand-primary)]">{wishlistCount}</span>
             </div>
           )}
 
@@ -88,7 +88,7 @@ export function UserProfileDropdown() {
             <Link
               to="/bookings"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-sm text-[#0F172A] dark:text-white hover:bg-[#EBFDD4] dark:hover:bg-[#262B40] transition-colors"
+              className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-sm text-[var(--color-navy-dark)] dark:text-white hover:bg-[var(--color-cream-card)] dark:hover:bg-[var(--color-navy-bg)] transition-colors"
             >
               <Ticket size={16} />
               <span>My Bookings</span>

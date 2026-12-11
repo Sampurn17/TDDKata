@@ -61,7 +61,7 @@ export function BookingsPage() {
               onClick={() => setFilterTab(t)}
               className={`px-3 py-1.5 rounded-[6px] text-xs font-medium capitalize transition-colors ${
                 filterTab === t 
-                  ? 'bg-[#4F46E5] text-white' 
+                  ? 'bg-[var(--color-brand-primary)] text-white' 
                   : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -104,7 +104,7 @@ export function BookingsPage() {
                 <div className="text-sm text-slate-600 dark:text-slate-300 space-y-1">
                   <p>Booking ID: <span className="font-mono text-xs">{b._id}</span></p>
                   <p>Tickets: {b.tickets}</p>
-                  <p>Total price: <span className="font-medium text-[#F97316]">${b.total_price}</span></p>
+                  <p>Total price: <span className="font-medium text-[var(--color-brand-accent)]">${b.total_price}</span></p>
                   <p>Booked: {new Date(b.booked_at).toLocaleDateString()}</p>
                   {b.event && <p>Event date: {new Date(b.event.date_time).toLocaleString()}</p>}
                 </div>

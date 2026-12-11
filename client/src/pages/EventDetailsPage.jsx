@@ -87,7 +87,7 @@ export function EventDetailsPage({ token }) {
 
   return (
     <div className="space-y-6">
-      <Link to="/events" className="text-sm text-[#4F46E5] hover:underline">
+      <Link to="/events" className="text-sm text-[var(--color-brand-primary)] hover:underline">
         Back to events
       </Link>
 
@@ -101,7 +101,7 @@ export function EventDetailsPage({ token }) {
               <Badge>{event.category}</Badge>
               <h1 className="text-2xl font-medium text-[#0F172A] dark:text-white mt-2">{event.name}</h1>
             </div>
-            <span className="text-2xl font-semibold text-[#F97316]">${event.ticket_price}</span>
+            <span className="text-2xl font-semibold text-[var(--color-brand-accent)]">${event.ticket_price}</span>
           </div>
 
           {event.description && <p className="text-sm text-slate-600 dark:text-slate-300">{event.description}</p>}
@@ -167,7 +167,7 @@ export function EventDetailsPage({ token }) {
             <p className="font-medium text-[#0F172A] dark:text-white">{event.name}</p>
             <p>
               {tickets} ticket(s) × ${event.ticket_price} ={' '}
-              <span className="font-semibold text-[#F97316]">${total}</span>
+              <span className="font-semibold text-[var(--color-brand-accent)]">${total}</span>
             </p>
           </div>
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
