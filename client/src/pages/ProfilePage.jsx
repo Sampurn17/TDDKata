@@ -13,15 +13,9 @@ export function ProfilePage() {
 
   useEffect(() => {
     apiRequest('/auth/me')
-      .then(async (u) => {
+      .then((u) => {
         setUser(u);
-        const ids = u.wishlist || [];
-        if (ids.length > 0) {
-          const events = await Promise.all(
-            ids.map((id) => apiRequest(`/events/${id}`).catch(() => null))
-          );
-          setSavedEvents(events.filter(Boolean));
-        }
+        setSavedEvents((u.wishlist || []).filter(Boolean));
       })
       .catch((err) => setError(err.message));
   }, []);

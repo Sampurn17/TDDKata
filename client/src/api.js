@@ -12,9 +12,12 @@ export async function apiRequest(path, options = {}) {
   const data = await res.json().catch(() => ({}));
   
   if (res.status === 401) {
-    localStorage.removeItem('token');
-    window.location.href = '/login';
-    throw new Error('Session expired');
+    // Only treat as expired session if a token exists and not a login/register attempt
+    if (token && !path.startsWith('/auth/login') && !path.startsWith('/auth/register')) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+      throw new Error('Session expired');
+    }
   }
   
   if (!res.ok) {

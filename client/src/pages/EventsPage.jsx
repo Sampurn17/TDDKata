@@ -65,7 +65,7 @@ export function EventsPage() {
   useEffect(() => {
     if (token) {
       apiRequest('/auth/me')
-        .then((u) => setWishlist(u.wishlist || []))
+        .then((u) => setWishlist((u.wishlist || []).map((w) => w._id)))
         .catch(() => {});
     }
   }, [token]);
