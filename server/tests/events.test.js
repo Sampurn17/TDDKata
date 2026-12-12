@@ -110,13 +110,17 @@ describe('Events API', () => {
 
   describe('GET /api/events/search', () => {
     beforeEach(async () => {
+      const now = Date.now();
+      const inTwoMonths = new Date(now + 60 * 24 * 60 * 60 * 1000); // +60 days
+      const inThreeMonths = new Date(now + 90 * 24 * 60 * 60 * 1000); // +90 days
+      
       await Event.create([
         sampleEvent({
           event_code: 'E1',
           name: 'Rock Concert',
           venue: 'Arena A',
           category: 'Music',
-          date_time: new Date('2027-05-10T18:00:00Z'),
+          date_time: inTwoMonths.toISOString(),
           ticket_price: 40,
         }),
         sampleEvent({
@@ -124,13 +128,18 @@ describe('Events API', () => {
           name: 'Tech Conf',
           venue: 'Hall B',
           category: 'Conference',
-          date_time: new Date('2027-06-15T09:00:00Z'),
+          date_time: inThreeMonths.toISOString(),
           ticket_price: 120,
         }),
       ]);
     });
 
     it('filters by name, venue, category, date range, and price range', async () => {
+      const now = Date.now();
+      const inTwoMonthsStart = new Date(now + 55 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const inThreeMonthsEnd = new Date(now + 95 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      const inTwoPointFiveMonths = new Date(now + 75 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      
       const byName = await request(app)
         .get('/api/events/search?name=Rock')
         .set('Authorization', `Bearer ${userToken}`);
@@ -152,7 +161,7 @@ describe('Events API', () => {
       expect(byCategory.body).toHaveLength(1);
 
       const byDate = await request(app)
-        .get('/api/events/search?startDate=2027-06-01&endDate=2027-06-30')
+        .get(`/api/events/search?startDate=${inTwoPointFiveMonths}&endDate=${inThreeMonthsEnd}`)
         .set('Authorization', `Bearer ${userToken}`);
       expect(byDate.status).toBe(200);
       expect(byDate.body).toHaveLength(1);
@@ -295,23 +304,28 @@ describe('Events API', () => {
 
   describe('GET /api/events/search - sorting', () => {
     beforeEach(async () => {
+      const now = Date.now();
+      const day1 = new Date(now + 30 * 24 * 60 * 60 * 1000); // +30 days
+      const day2 = new Date(now + 31 * 24 * 60 * 60 * 1000); // +31 days
+      const day3 = new Date(now + 32 * 24 * 60 * 60 * 1000); // +32 days
+      
       await Event.create([
         sampleEvent({
           event_code: 'E1',
           name: 'Concert A',
-          date_time: new Date('2027-05-01T18:00:00Z'),
+          date_time: day1.toISOString(),
           ticket_price: 50,
         }),
         sampleEvent({
           event_code: 'E2',
           name: 'Concert B',
-          date_time: new Date('2027-05-02T18:00:00Z'),
+          date_time: day2.toISOString(),
           ticket_price: 30,
         }),
         sampleEvent({
           event_code: 'E3',
           name: 'Concert C',
-          date_time: new Date('2027-05-03T18:00:00Z'),
+          date_time: day3.toISOString(),
           ticket_price: 70,
         }),
       ]);
