@@ -12,7 +12,7 @@ A full-stack Event Booking application built with strict Test-Driven Development
   - **Middleware & Utils (`src/middleware/`, `src/utils/`)**: JWT auth/admin guards, centralized `errorHandler`, and `AppError`.
 - **Frontend (`client/`)**: React 18, Vite 6, and TailwindCSS v4 (`@tailwindcss/vite`).
   - **API Client (`src/api.js`)**: `fetch` wrapper targeting `VITE_API_URL` with Bearer token injection and 401 interception.
-  - **UI**: AuthContext (token-based role decoding), ProtectedRoute guards, Layout with Sidebar, Events dashboard with debounced search/filters synced to URL, Bookings page, Admin Panel, and responsive design with unified mobile header.
+  - **UI**: AuthContext (token-based role decoding), ProtectedRoute guards, Layout with Sidebar, Events dashboard with debounced search/filters synced to URL, Bookings page, Admin Events management, and responsive design with unified mobile header.
 
 ## API Endpoints
 
@@ -106,7 +106,7 @@ The frontend runs on `http://localhost:5173` and connects to `http://localhost:5
 ## Test Report
 
 ```text
-> server@1.0.0 test
+> server@1.0.0 test:coverage
 > jest --runInBand --coverage
 
 -----------------------|---------|----------|---------|---------|-------------------
@@ -154,7 +154,7 @@ Screenshots are available in `docs/screenshots/` (if present):
 - `events-dashboard.png` — Events page with search and filters
 - `booking-modal.png` — Ticket booking confirmation dialog
 - `my-bookings.png` — User bookings list with cancel functionality
-- `admin-panel.png` — Admin dashboard with event management
+- `admin-events.png` — Admin event management page
 
 ## Deployment
 
@@ -171,10 +171,12 @@ This project was developed using multiple AI assistants across different phases:
   - **Karpathy Guidelines & Ponytail Rules (`AGENTS.md`)**: Enforced minimal, surgical diffs, zero speculative abstractions, and strict Red-Green-Refactor discipline.
 
 - **TDD Red-Green-Refactor Workflow**:
-  - **Auth**: Wrote failing Supertest tests in `server/tests/auth.test.js` (RED), then implemented `authController`, `authRoutes`, and `authenticate`/`requireAdmin` middleware (GREEN).
-  - **Events**: Wrote failing tests for CRUD, search/filters, duplicate `event_code` blocking, and `add-seats` (RED), then implemented `eventService`, `eventController`, and `eventRoutes` (GREEN).
-  - **Bookings**: Wrote failing tests for atomic seat decrements, invalid ticket rejections, `GET /api/bookings/me`, and owner-only cancellation/double-cancel blocking (RED), then implemented `bookingService`, `bookingController`, and `bookingRoutes` (GREEN).
-  - **Refactor**: Centralized error handling into `AppError` and `errorHandler`/`asyncHandler` without changing API behavior, keeping all 18 tests green.
+  - **Core Endpoints (Strict TDD)**: 
+    - **Auth**: Wrote failing Supertest tests for register/login/JWT (RED), then implemented `authController`, `authRoutes`, and middleware (GREEN).
+    - **Events**: Wrote failing tests for basic CRUD and search (RED), then implemented `eventService`, `eventController`, and `eventRoutes` (GREEN).
+    - **Bookings**: Wrote failing tests for atomic booking and cancellation (RED), then implemented `bookingService`, `bookingController`, and `bookingRoutes` (GREEN).
+  - **Hardening (Tests Added Afterward)**: After the core endpoints were working, additional tests were added to cover validation edge cases (negative prices, non-integer seats, zero/negative `add-seats`), concurrency safeguards (atomic `$inc` with `$gte` guard, double-cancellation blocking), duplicate `event_code` blocking on updates, and regex injection protection in search queries. These hardening tests revealed bugs that were then fixed, bringing coverage to 95.45% statements.
+  - **Refactor**: Centralized error handling into `AppError` and `errorHandler`/`asyncHandler` without changing API behavior, keeping all tests green.
   
 - **Early Stumbles**: The first RED commits failed on database connection errors before I configured `MONGODB_URI_TEST` and created `jest.setup.js` with safe defaults for `ADMIN_SECRET` and `JWT_SECRET`. Once the test database was wired, the TDD cycle ran smoothly.
 
@@ -206,7 +208,7 @@ This project was developed using multiple AI assistants across different phases:
   - **UI Consistency**: Updated all pages (Events, Event Details, Bookings, Profile, Admin) with unified dark mode support.
 
 - **Additional Work with Claude (Phase 3)**:
-  - **Surgical Refactors**: Fixed timezone shift in admin event form (convert to local datetime-local string accounting for offset), replaced EventDetailsPage and ProfilePage to use `GET /events/:id` instead of fetching full list, updated AdminPage to use `GET /api/bookings` (admin-only endpoint) and show confirmed tickets sold, removed fake notification badge from Sidebar.
+  - **Surgical Refactors**: Fixed timezone shift in admin event form (convert to local datetime-local string accounting for offset), replaced EventDetailsPage and ProfilePage to use `GET /events/:id` instead of fetching full list, removed fake notification badge from Sidebar.
   - **BookingsPage Redesign**: Replaced TicketStub with Card layout showing booking ID, tickets, total price, booked date, status, and event date; handled deleted events (`event: null`) gracefully.
   - **EventsPage Enhancements**: Added debounced live search (300ms), Clear filters button, URL query string sync, end date filter includes whole day (23:59:59.999).
   - **Visual & Accessibility Cleanup**: 

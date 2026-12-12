@@ -4,7 +4,7 @@ This directory contains the complete, unedited conversation logs from all AI ass
 
 ## Files
 
-### 1. `chrome-gemini-chat.txt` (10.3 KB)
+### 1. `chrome-gemini-chat.txt`
 **Tool**: Google Gemini in Chrome Browser  
 **Date**: December 10, 2026  
 **Purpose**: Planning, architecture discussions, and prompt crafting for the initial TDD implementation
@@ -17,7 +17,7 @@ This directory contains the complete, unedited conversation logs from all AI ass
 
 ---
 
-### 2. `antigravity-session.md` (44.8 KB)
+### 2. `antigravity-session.md`
 **Tool**: Google Gemini in Antigravity IDE  
 **Date**: December 11, 2026  
 **Purpose**: Primary development session implementing backend and initial frontend
@@ -28,7 +28,7 @@ This directory contains the complete, unedited conversation logs from all AI ass
 - Events API (CRUD, search, filters, seat management)
 - Bookings API (atomic seat updates, cancellation)
 - Initial React frontend with routing
-- All 18 backend tests implemented and passing
+- Backend tests implemented and passing
 
 **Workflow**:
 1. **RED**: Write failing Supertest tests
@@ -37,7 +37,7 @@ This directory contains the complete, unedited conversation logs from all AI ass
 
 ---
 
-### 3. `kiro-claude-sonnet-session.md` (16.6 KB)
+### 3. `kiro-claude-sonnet-session.md`
 **Tool**: Claude Sonnet 4.5 in Kiro IDE  
 **Date**: December 11, 2026  
 **Purpose**: Bug fixes, visual refinement, and design system implementation
@@ -47,7 +47,7 @@ This directory contains the complete, unedited conversation logs from all AI ass
 #### Session 1: Bug Fixes and UI Unification
 - Fixed Profile API bug (JWT payload mismatch)
 - Added wishlist population to `/api/auth/me`
-- Split test suites (20 tests now passing)
+- Split test suites
 - Moved logout to header beside theme toggle
 - Hidden hero banner when logged in
 - Full-bleed collage auth page with animated sliding pill
@@ -81,10 +81,10 @@ Each file is unedited and shows the actual prompts, responses, and reasoning use
 Final test suite (all passing):
 ```
 Test Suites: 3 passed, 3 total
-Tests:       20 passed, 20 total
-- Auth API: 7 passed
-- Events API: 8 passed
-- Bookings API: 5 passed
+Tests:       56 passed, 56 total
+- Auth API: 10 passed
+- Events API: 32 passed
+- Bookings API: 14 passed
 ```
 
 ---
@@ -92,5 +92,4 @@ Tests:       20 passed, 20 total
 ## Related Files
 
 - `../AGENTS.md` - Coding guidelines enforced throughout
-- `../CHANGELOG.md` - Detailed changelog of bug fixes and improvements
 - `../README.md` - Main project documentation with AI usage summary
